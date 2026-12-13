@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">Digita como uma pessoa, com pausas curtas</string>
     <string name="settings_pace_human">Como uma pessoa</string>
     <string name="settings_pace_human_detail">Olha cada tela um instante antes de tocar</string>
+    <string name="settings_use_main_screen">Operar na tela principal</string>
+    <string name="settings_use_main_screen_sub">Opera diretamente na tela real em vez da tela virtual em segundo plano</string>
     <string name="settings_pace_per_app">Ritmo por aplicativo</string>
     <string name="settings_pace_per_app_sub">Mais devagar em apps que pedem verificação</string>
     <string name="settings_pace_per_app_search">Pesquisar apps</string>

@@ -85,7 +85,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
 
     /** 动作之前:请内置助手盯着主屏,记下此刻两块屏最上面的任务;没有屏、接管中或助手不支持时为 null(不盯)。 */
     internal fun armSpillWatch(): Watch? {
-        if (!screen.hasDisplay || screen.handedOver()) return null
+        if (!screen.hasDisplay || screen.displayId == Display.DEFAULT_DISPLAY || screen.handedOver()) return null
         val count = ScreenAccessibility.mainInteractionCount()
         val userActiveBefore = MainScreenSpill.userActive(false, lastInteractions, count)
         lastInteractions = count
@@ -159,6 +159,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
      * 用户在主屏上选完、处理完之后要说的,先说这个。
      */
     internal suspend fun lateSpill(): Spill? {
+        if (screen.displayId == Display.DEFAULT_DISPLAY) return null
         pendingReport?.let { pendingReport = null; return it }
         val w = watch ?: return null
         // 动作结束到下一次读屏/动作之间用户又动了主屏时,不能沿用动作前冻结的 userActiveBefore=false 把用户刚开的 App 拉走;

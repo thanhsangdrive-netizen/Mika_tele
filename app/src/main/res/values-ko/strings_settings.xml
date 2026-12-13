@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">사람처럼 입력하고 잠깐씩 멈춤</string>
     <string name="settings_pace_human">사람처럼</string>
     <string name="settings_pace_human_detail">화면마다 잠깐 본 뒤 탭</string>
+    <string name="settings_use_main_screen">메인 화면에서 조작</string>
+    <string name="settings_use_main_screen_sub">백그라운드 가상 화면 대신 실제 화면에서 직접 조작합니다</string>
     <string name="settings_pace_per_app">앱별 속도</string>
     <string name="settings_pace_per_app_sub">너무 빠르면 인증을 요구하는 앱만 느리게</string>
     <string name="settings_pace_per_app_search">앱 검색</string>

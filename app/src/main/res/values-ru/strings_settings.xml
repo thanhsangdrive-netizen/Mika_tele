@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">Печатает как человек, с короткими паузами</string>
     <string name="settings_pace_human">Как человек</string>
     <string name="settings_pace_human_detail">Смотрит на каждый экран, прежде чем нажать</string>
+    <string name="settings_use_main_screen">Работать на основном экране</string>
+    <string name="settings_use_main_screen_sub">Выполнять действия прямо на реальном экране вместо фонового виртуального</string>
     <string name="settings_pace_per_app">Темп по приложениям</string>
     <string name="settings_pace_per_app_sub">Медленнее в приложениях, которые просят подтверждение</string>
     <string name="settings_pace_per_app_search">Поиск приложений</string>

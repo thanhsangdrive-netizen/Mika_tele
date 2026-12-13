@@ -12,7 +12,7 @@ import android.webkit.MimeTypeMap
 import com.wangzan101.mika.cap.phone.a11y.AndroidScreen
 import com.wangzan101.mika.cap.phone.a11y.AppCopyReader
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
-import com.wangzan101.mika.cap.phone.display.AgentDisplay
+import com.wangzan101.mika.cap.phone.display.AgentDisplayPort
 import com.wangzan101.mika.cap.phone.display.LazyAgentDisplay
 import com.wangzan101.mika.cap.phone.display.PipInput
 import com.wangzan101.mika.cap.phone.shell.AppAudioKey
@@ -54,7 +54,7 @@ internal class PhoneSide(
 /** 小窗输入和控制权切换共用同一把锁。切换前用最近送达的触点取消未结束的手势。 */
 internal class PipInputImpl(
     private val shell: IMikaShell,
-    private val display: AgentDisplay,
+    private val display: AgentDisplayPort,
     private val manualControl: ManualControl,
     private val beginControlFn: suspend (ManualControl.Session) -> Boolean,
     private val endControlFn: () -> Deferred<Unit>,
@@ -352,7 +352,7 @@ internal class PhoneRuntime(
                 state._appShown.value = true
                 if (handoverRef()?.handedOver != true) p.audio.opened(t.packageName, copyUser(t.userId))
                 val displayId = p.display.current?.displayId
-                if (t.taskId >= 0 && displayId != null) {
+                if (t.taskId >= 0 && displayId != null && displayId != Display.DEFAULT_DISPLAY) {
                     states.taskMovedAway(displayId, t.taskId).collect {
                         if (handoverRef()?.handedOver == true) return@collect
                         gate()?.onTaskMovedAway()

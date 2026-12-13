@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">İnsan gibi yazar, kısa duraklar</string>
     <string name="settings_pace_human">İnsan gibi</string>
     <string name="settings_pace_human_detail">Her ekrana dokunmadan önce biraz bakar</string>
+    <string name="settings_use_main_screen">Ana ekranda çalıştır</string>
+    <string name="settings_use_main_screen_sub">Arka plandaki sanal ekran yerine doğrudan gerçek ekranda işlem yapar</string>
     <string name="settings_pace_per_app">Uygulama başına hız</string>
     <string name="settings_pace_per_app_sub">Hızlı gidince doğrulama isteyen uygulamaları yavaşlat</string>
     <string name="settings_pace_per_app_search">Uygulama ara</string>

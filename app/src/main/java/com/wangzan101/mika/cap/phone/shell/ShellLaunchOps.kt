@@ -41,8 +41,9 @@ import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.sameCopy
  * 不然 App 落在睡着的屏上,启动后点不动。
  */
 internal fun ShellService.launchOptions(displayId: Int): ActivityOptions {
-    awake.beforeUse(displayId)
-    return ActivityOptions.makeBasic().setLaunchDisplayId(displayId)
+    if (displayId != Display.DEFAULT_DISPLAY) awake.beforeUse(displayId)
+    val options = ActivityOptions.makeBasic()
+    return if (displayId == Display.DEFAULT_DISPLAY) options else options.setLaunchDisplayId(displayId)
 }
 
 internal fun ShellService.startAsShell(intent: Intent, resolvedType: String?, options: Bundle, userId: Int, what: String): Boolean {
@@ -63,7 +64,7 @@ internal fun ShellService.startAsShell(intent: Intent, resolvedType: String?, op
  */
 internal inline fun ShellService.inUseCode(packages: Collection<String>, displayId: Int, userId: Int? = null, onMain: () -> Boolean): Int? = try {
     when {
-        onMain() -> START_IN_USE_ON_MAIN
+        displayId != Display.DEFAULT_DISPLAY && onMain() -> START_IN_USE_ON_MAIN
         onOtherOwnDisplay(packages, displayId, userId) -> START_IN_USE_BY_OTHER
         else -> null
     }
@@ -82,10 +83,10 @@ internal fun ShellService.linkInUseOnMain(packages: List<String>): Boolean =
  * 再以那份用户启动,接口不可用时退回 `am start --user`。
  */
 internal fun ShellService.start(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
-    if (!ownDisplay(displayId)) return START_ERROR
+    if (!operatableDisplay(displayId)) return START_ERROR
     inUseCode(listOf(packageName), displayId, userId) { inUseOnMainScreen(packageName, userId) }?.let { return it }
     // 上次任务留下的那个任务还在主屏后面:整个挪回来,接着那一页做,不另开一个从头来
-    if (resumeKept(displayId, packageName, userId)) return START_OK
+    if (displayId != Display.DEFAULT_DISPLAY && resumeKept(displayId, packageName, userId)) return START_OK
     val intent = launchIntent(packageName, userId) ?: return START_NOT_FOUND
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val options = launchOptions(displayId).toBundle()
@@ -157,8 +158,8 @@ internal fun ShellService.isCopy(task: Any, packageName: String, userId: Int?): 
 
 /** [restartApp] 作用在 [userId] 那份用户里的那份:只看这一份的任务、只结束这份用户里的进程,装在别的用户里的另一份不动。 */
 internal fun ShellService.restart(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
-    // 不是自己建的屏(含主屏)一律不动,更不能先结束进程
-    if (!ownDisplay(displayId)) return START_ERROR
+    // 非自有屏且非主屏一律不动,更不能先结束进程
+    if (!operatableDisplay(displayId)) return START_ERROR
     val decision = try {
         // 别的任务正在 Mika 另一块屏上用它:绝不结束它的进程
         if (onOtherOwnDisplay(listOf(packageName), displayId, userId)) return START_IN_USE_BY_OTHER
@@ -166,7 +167,8 @@ internal fun ShellService.restart(displayId: Int, packageName: String, userId: I
         dropKept(packageName, userId)
         val displayField = TASK_INFO.getField("displayId")
         val taskDisplays = allTasks().filter { isCopy(it, packageName, userId) }.map { displayField.getInt(it) }
-        ColdStart.decide(taskDisplays, displayId, inUseOnMainScreen(packageName, userId))
+        val onMain = displayId != Display.DEFAULT_DISPLAY && inUseOnMainScreen(packageName, userId)
+        ColdStart.decide(taskDisplays, displayId, onMain)
     } catch (t: Throwable) {
         Log.e(TAG, "cannot inspect tasks", t)
         return START_ERROR
@@ -271,7 +273,7 @@ internal fun ShellService.packagesOf(task: Any): List<String> = listOf("baseActi
 
 /** [ShellService.startView] 的实现。 */
 internal fun ShellService.launchView(displayId: Int, action: String?, uri: String?, packageName: String?): Int = synchronized(launchLock) {
-    if (!ownDisplay(displayId)) return START_ERROR
+    if (!operatableDisplay(displayId)) return START_ERROR
     ShellLinks.refuse(action, uri, packageName)?.let { return it }
     val intent = Intent(action ?: Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     uri?.let { intent.data = Uri.parse(it) }
@@ -298,7 +300,7 @@ internal fun ShellService.launchView(displayId: Int, action: String?, uri: Strin
 
 /** [ShellService.startShare] 的实现。 */
 internal fun ShellService.launchShare(displayId: Int, packageName: String, text: String): Int = synchronized(launchLock) {
-    if (!ownDisplay(displayId)) return START_ERROR
+    if (!operatableDisplay(displayId)) return START_ERROR
     val intent = ShareIntent.of(packageName, text)
     val candidates = activitiesFor(intent, ShareIntent.TYPE) ?: return START_ERROR
     if (candidates.isEmpty()) return START_UNRESOLVED
@@ -316,7 +318,7 @@ internal fun ShellService.launchShare(displayId: Int, packageName: String, text:
 
 /** [ShellService.startShareFile] 的实现。 */
 internal fun ShellService.launchShareFile(displayId: Int, packageName: String, uri: String, mime: String, text: String): Int = synchronized(launchLock) {
-    if (!ownDisplay(displayId)) return START_ERROR
+    if (!operatableDisplay(displayId)) return START_ERROR
     val target = Uri.parse(uri)
     val intent = ShareIntent.ofFile(packageName, target, mime, text)
     val candidates = activitiesFor(intent, mime) ?: return START_ERROR
@@ -335,7 +337,7 @@ internal fun ShellService.launchShareFile(displayId: Int, packageName: String, u
 
 /** [ShellService.startSystemAction] 的实现。 */
 internal fun ShellService.launchSystemAction(displayId: Int, intent: Intent, asMika: PendingIntent?): Int = synchronized(launchLock) {
-    if (!ownDisplay(displayId)) return START_ERROR
+    if (!operatableDisplay(displayId)) return START_ERROR
     // Mika 自己的兼容性自检页:以 shell 身份直接开到这块屏
     if (intent.component?.className == SystemIntents.OWN_PAGE_CLASS) return startOwnPage(displayId, intent)
     if (!SystemIntents.allowed(intent.action, intent.dataString)) return START_INVALID_LINK

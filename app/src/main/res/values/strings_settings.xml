@@ -46,6 +46,8 @@
     <string name="settings_pace_standard_detail">Types like a person, short pauses</string>
     <string name="settings_pace_human">Human-like</string>
     <string name="settings_pace_human_detail">Looks at each screen a moment before tapping</string>
+    <string name="settings_use_main_screen">Operate on main screen</string>
+    <string name="settings_use_main_screen_sub">Operate directly on the real screen instead of the background virtual display</string>
     <string name="settings_pace_per_app">Per-app pace</string>
     <string name="settings_pace_per_app_sub">Slow down apps that ask to verify when it\'s too fast</string>
     <string name="settings_pace_per_app_search">Search apps</string>

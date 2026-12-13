@@ -210,7 +210,7 @@ class ShellService(
     /** 在另一份用户里打开:只认 [appCopyUsers] 判为能用的那几份(私密空间、别人的用户一律不碰),规则见 [AppCopies]。 */
     override fun startAppInUser(displayId: Int, packageName: String, userId: Int, cold: Boolean): Int {
         if (userId == myUser) return if (cold) restartApp(displayId, packageName) else startApp(displayId, packageName)
-        if (!ownDisplay(displayId)) return START_ERROR
+        if (!operatableDisplay(displayId)) return START_ERROR
         val usable = try {
             users()?.let { AppCopies.usable(myUser, it) }
         } catch (t: Throwable) {
@@ -327,7 +327,7 @@ class ShellService(
     }
 
     override fun topActivity(displayId: Int): String? = try {
-        if (!ownDisplay(displayId)) null else tasksOn(displayId).firstOrNull()?.let {
+        if (!operatableDisplay(displayId)) null else tasksOn(displayId).firstOrNull()?.let {
             (TASK_INFO.getField("topActivity").get(it) as? ComponentName)?.className
         }
     } catch (t: Throwable) {
@@ -647,8 +647,33 @@ class ShellService(
     }
 
     override fun runSystemCommand(displayId: Int, command: String): Bundle {
-        if (!ownDisplay(displayId)) return commandResult(-1, "No task display is active.")
+        if (!operatableDisplay(displayId)) return commandResult(-1, "No task display is active.")
         return exec(command, displayId)
+    }
+
+    override fun captureMainScreen(): ParcelFileDescriptor? = try {
+        val pipe = ParcelFileDescriptor.createPipe()
+        val readEnd = pipe[0]
+        val writeEnd = pipe[1]
+        Thread({
+            var proc: java.lang.Process? = null
+            try {
+                proc = ProcessBuilder("screencap", "-p").start()
+                ParcelFileDescriptor.AutoCloseOutputStream(writeEnd).use { out ->
+                    proc.inputStream.use { input -> input.copyTo(out) }
+                }
+                proc.waitFor()
+            } catch (t: Throwable) {
+                Log.w(TAG, "captureMainScreen failed", t)
+                runCatching { writeEnd.close() }
+            } finally {
+                proc?.destroy()
+            }
+        }, "mika-screencap").apply { isDaemon = true }.start()
+        readEnd
+    } catch (t: Throwable) {
+        Log.w(TAG, "captureMainScreen pipe failed", t)
+        null
     }
 
     override fun runCommand(command: String): Bundle = exec(command, null)

@@ -136,6 +136,7 @@ class AndroidScreen(
      * 冒出来的又不是任务正在用的 App、不是从它那里挪回来的、也不是 Mika 自己。这种 App 该开在用户的主屏上(见 [sendToMain])。
      */
     fun openedByUser(t: TargetApp): Boolean {
+        if (displayId == Display.DEFAULT_DISPLAY) return false
         val tap = ScreenAccessibility.lastMainTapAt
         if (tap == 0L || tap < agentActAt || SystemClock.uptimeMillis() - tap > USER_OPEN_WINDOW_MS) return false
         val target = _target.value
@@ -145,7 +146,7 @@ class AndroidScreen(
     }
 
     /** 把用户点开、却落在 Mika 屏上的 App 挪回用户主屏;挪成了返回 true。 */
-    fun sendToMain(t: TargetApp): Boolean = t.taskId >= 0 && runCatching { shell.moveTask(t.taskId, Display.DEFAULT_DISPLAY) }.getOrDefault(false)
+    fun sendToMain(t: TargetApp): Boolean = displayId != Display.DEFAULT_DISPLAY && t.taskId >= 0 && runCatching { shell.moveTask(t.taskId, Display.DEFAULT_DISPLAY) }.getOrDefault(false)
 
     /** 最近一次打开 App 时系统问「打开哪一个」的那个窗口所在的包:它在前台不算被切走。 */
     @Volatile internal var chooserPackage: String? = null
@@ -444,6 +445,8 @@ class AndroidScreen(
         } ?: return ActionResult.Failed("action_failed")
         // 粗格子看不出的小变化(勾上一个复选框):点的那一处周围变了、过一会儿还是这样,也算变了
         val settled = if (!changed && spot != null && beforeSpot != null) spotSettled(beforeSpot, spot) else false
+        // 动作后标记主屏拉帧缓存过期，下次读图/OCR 必取最新画面
+        display.current?.invalidateFrame()
         // 从挪回来的任务里又打开了一个的,一并算进去
         val profile = spill.adoptFromAdopted(w)
         val spilled = spill.takeSpill(w)

@@ -29,22 +29,22 @@ class AgentDisplay(
     @Volatile private var bufferHeight: Int,
     private var dpi: Int,
     private val displayManager: DisplayManager,
-) {
+) : AgentDisplayPort {
     private val thread = HandlerThread("agent-display").apply { start() }
     private val handler = Handler(thread.looper)
     private var reader = ImageReader.newInstance(bufferWidth, bufferHeight, PixelFormat.RGBA_8888, 2)
 
-    val displayId: Int
+    override val displayId: Int
 
     // ImageReader 使用当前缓冲区的物理尺寸;应用的逻辑坐标随虚拟屏旋转,与主屏的方向无关。
     private val geometry get() = DisplayFrameGeometry(bufferWidth, bufferHeight,
         displayManager.getDisplay(displayId)?.rotation ?: Surface.ROTATION_0)
-    val width: Int get() = geometry.width
-    val height: Int get() = geometry.height
+    override val width: Int get() = geometry.width
+    override val height: Int get() = geometry.height
 
     private val _frames = MutableStateFlow<Bitmap?>(null)
     /** 实时画面:限速 ≤10 帧/秒,普通预览短边 ≤360，双栏调整虚拟屏后短边 ≤720。 */
-    val frames: StateFlow<Bitmap?> = _frames.asStateFlow()
+    override val frames: StateFlow<Bitmap?> = _frames.asStateFlow()
 
     private val frameLock = Any()
     private var fullFrame: Bitmap? = null // 带行填充的整帧,宽 = rowStride / pixelStride
@@ -62,8 +62,8 @@ class AgentDisplay(
     @Volatile private var interactive = false
     @Volatile private var activeFrameIntervalMs = FRAME_INTERVAL_MS
     private fun effectivePreviewLimit(): Int = if (interactive) maxOf(previewLimit, INTERACTIVE_SHORT_SIDE) else previewLimit
-    internal val previewWidth get() = geometry.let { it.previewSize(it.previewWidth(effectivePreviewLimit())).first }
-    internal val previewHeight get() = geometry.let { it.previewSize(it.previewWidth(effectivePreviewLimit())).second }
+    override val previewWidth get() = geometry.let { it.previewSize(it.previewWidth(effectivePreviewLimit())).first }
+    override val previewHeight get() = geometry.let { it.previewSize(it.previewWidth(effectivePreviewLimit())).second }
 
     private val process = Runnable {
         pending = false
@@ -90,7 +90,7 @@ class AgentDisplay(
     }
 
     /** 在帧线程上换接收器，保持同一 displayId 和应用任务；失败时继续使用旧画面。 */
-    suspend fun resize(newWidth: Int, newHeight: Int, newDpi: Int): Boolean = kotlin.coroutines.suspendCoroutine { continuation ->
+    override suspend fun resize(newWidth: Int, newHeight: Int, newDpi: Int): Boolean = kotlin.coroutines.suspendCoroutine { continuation ->
         if (released) { continuation.resumeWith(Result.success(false)); return@suspendCoroutine }
         val posted = handler.post {
             if (released) { continuation.resumeWith(Result.success(false)); return@post }
@@ -139,7 +139,7 @@ class AgentDisplay(
      * 动态切换交互高刷模式(720p @ ~30fps)与后台省电档:
      * 用户展开小窗开启操控时升至高帧率与清晰预览,退出后立即回落到基础档(保留双栏 resize 后的 previewLimit)。
      */
-    fun setInteractiveQuality(interactive: Boolean) {
+    override fun setInteractiveQuality(interactive: Boolean) {
         val nextInterval = if (interactive) INTERACTIVE_FRAME_INTERVAL_MS else FRAME_INTERVAL_MS
         val upgraded = (interactive && !this.interactive) || nextInterval < activeFrameIntervalMs
         this.interactive = interactive
@@ -183,7 +183,7 @@ class AgentDisplay(
     }
 
     /** 最新一帧的整幅 PNG;还没收到画面时返回 null。 */
-    fun latestFramePng(): ByteArray? {
+    override fun latestFramePng(): ByteArray? {
         val crop = latestFrameBitmap() ?: return null
         return try {
             ByteArrayOutputStream().also { crop.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
@@ -193,12 +193,12 @@ class AgentDisplay(
     }
 
     /** 最新已发布帧的单调时钟纳秒时间戳。 */
-    fun lastFrameAt(): Long? = synchronized(frameLock) {
+    override fun lastFrameAt(): Long? = synchronized(frameLock) {
         frameTimestampNanos.takeIf { !released && it > 0 }
     }
 
     /** OCR 使用原始尺寸的画面副本，避免 PNG 编码和解码；调用方负责 recycle。 */
-    fun latestFrameBitmap(): Bitmap? = synchronized(frameLock) {
+    override fun latestFrameBitmap(): Bitmap? = synchronized(frameLock) {
         val bmp = fullFrame
         if (!hasFrame || bmp == null) null else uprightDisplayFrame(bmp, frameGeometry, paint = paint)
     }
@@ -212,7 +212,7 @@ class AgentDisplay(
         }
     }
 
-    fun release() {
+    override fun release() {
         if (released) return
         released = true
         runCatching { shell.releaseDisplay(displayId) }

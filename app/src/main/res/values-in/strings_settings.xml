@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">Mengetik seperti orang, jeda singkat</string>
     <string name="settings_pace_human">Seperti manusia</string>
     <string name="settings_pace_human_detail">Melihat tiap layar sebentar sebelum mengetuk</string>
+    <string name="settings_use_main_screen">Jalankan di layar utama</string>
+    <string name="settings_use_main_screen_sub">Beroperasi langsung di layar asli, bukan di layar virtual latar belakang</string>
     <string name="settings_pace_per_app">Pace per aplikasi</string>
     <string name="settings_pace_per_app_sub">Perlambat aplikasi yang minta verifikasi bila terlalu cepat</string>
     <string name="settings_pace_per_app_search">Cari aplikasi</string>

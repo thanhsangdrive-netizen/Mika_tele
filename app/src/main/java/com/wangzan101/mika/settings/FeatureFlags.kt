@@ -110,6 +110,13 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     fun animationsOffInTasks(): Boolean = false
 
 
+    /** 是否在前台直接操作真实主屏 (false 为背景虚拟屏，true 为直接操作主屏)。 */
+    fun useMainScreen(): Boolean = prefs.getBoolean(USE_MAIN_SCREEN, false)
+
+    fun setUseMainScreen(on: Boolean) {
+        prefs.edit().putBoolean(USE_MAIN_SCREEN, on).commit()
+    }
+
     /** 在 App 里操作的节奏:快(默认)、标准、像人(见 [OperatingPace])。 */
     fun operatingPace(): OperatingPace = OperatingPace.parse(prefs.getString(OPERATING_PACE, null)) ?: OperatingPace.DEFAULT
 
@@ -404,6 +411,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         )
         private const val TASK_TOKEN_BUDGET = "task_token_budget"
         private const val SHOW_TASK_COST = "show_task_cost"
+        private const val USE_MAIN_SCREEN = "use_main_screen"
         private const val OPERATING_PACE = "operating_pace"
         private const val APP_PACE_OVERRIDES = "app_pace_overrides"
         private const val PROACTIVE = "proactive"

@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">Gõ như người, dừng một chút</string>
     <string name="settings_pace_human">Giống người</string>
     <string name="settings_pace_human_detail">Xem mỗi màn hình một lúc rồi mới chạm</string>
+    <string name="settings_use_main_screen">Thao tác trên màn hình chính</string>
+    <string name="settings_use_main_screen_sub">Thao tác trực tiếp trên màn hình thật thay vì màn hình ảo chạy nền</string>
     <string name="settings_pace_per_app">Nhịp độ theo ứng dụng</string>
     <string name="settings_pace_per_app_sub">Làm chậm riêng app đòi xác minh khi thao tác quá nhanh</string>
     <string name="settings_pace_per_app_search">Tìm kiếm ứng dụng</string>

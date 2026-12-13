@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">像人打字，稍作停顿</string>
     <string name="settings_pace_human">像人</string>
     <string name="settings_pace_human_detail">每一屏先看一会儿再点</string>
+    <string name="settings_use_main_screen">在前台主屏幕操作</string>
+    <string name="settings_use_main_screen_sub">直接在真实主屏上操作，而非后台虚拟屏</string>
     <string name="settings_pace_per_app">按应用设置</string>
     <string name="settings_pace_per_app_sub">给操作太快会要求验证的 App 单独放慢</string>
     <string name="settings_pace_per_app_search">搜索 App</string>

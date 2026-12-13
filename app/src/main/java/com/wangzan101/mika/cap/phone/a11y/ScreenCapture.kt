@@ -117,9 +117,13 @@ internal class ScreenCapture(private val screen: AndroidScreen) {
     }.distinctUntilChanged { a, b -> a.packageName == b.packageName && a.userId == b.userId }
 
     suspend fun screenshotPng(): ByteArray? = withContext(Dispatchers.IO) {
+        val display = screen.display.current ?: return@withContext null
+        if (display.isMainDisplay) {
+            display.refreshFrame(minTimestampNanos = screen.frameGuardSince ?: 0L)
+        }
         // 黑图没有可用画面信息,也不能凭它区分安全窗口和合成失败;不要交给模型或 OCR。
         if (!frameServable() || screen.frameBlack() == true) return@withContext null
-        screen.display.current?.latestFramePng()
+        display.latestFramePng()
     }
     /** 此刻能不能把 Agent 屏的最新帧交给模型:启动后还没收到新帧时不给,直到新帧到达才解除。 */
     internal fun frameServable(): Boolean = when (FrameFreshness.serve({ screen.display.current?.lastFrameAt() }, screen.frameGuardSince)) {
@@ -133,6 +137,13 @@ internal class ScreenCapture(private val screen: AndroidScreen) {
     /** 等这次画面变化之后的首帧;等不到也继续保持保护,不能把旧帧放行。 */
     internal suspend fun awaitFrameAfter(startedAt: Long) {
         screen.frameGuardSince = startedAt
+        val display = screen.display.current
+        if (display?.isMainDisplay == true) {
+            if (display.refreshFrame(minTimestampNanos = startedAt, force = true)) {
+                screen.frameGuardSince = null
+                return
+            }
+        }
         if (FrameFreshness.awaitNewFrame(
                 { SystemClock.uptimeMillis() },
                 ::delay,
@@ -147,15 +158,27 @@ internal class ScreenCapture(private val screen: AndroidScreen) {
      * (规则见 [StillFrameRead])。局部在动(动图头像、光标)不影响字的位置,照用,不再整个丢掉。
      */
     suspend fun readVisibleText(): List<VisibleTextLine>? = withContext(Dispatchers.IO) {
-        if (!screen.hasDisplay || !frameServable() || screen.frameBlack() == true) return@withContext null
+        val display = screen.display.current
+        if (!screen.hasDisplay || display == null) return@withContext null
+        if (display.isMainDisplay) {
+            display.refreshFrame(minTimestampNanos = screen.frameGuardSince ?: 0L)
+        }
+        if (!frameServable() || screen.frameBlack() == true) return@withContext null
+        if (display.isMainDisplay) {
+            return@withContext display.latestFrameBitmap()?.let { PhoneOcr.read(it) }
+        }
         StillFrameRead.read(SystemClock::uptimeMillis, { delay(it) }, screen::frameSignature) {
-            screen.display.current?.latestFrameBitmap()?.let { PhoneOcr.read(it) }
+            display.latestFrameBitmap()?.let { PhoneOcr.read(it) }
         }
     }
 
     suspend fun frameGrid(): FrameGrid? = withContext(Dispatchers.IO) {
+        val display = screen.display.current ?: return@withContext null
+        if (display.isMainDisplay) {
+            display.refreshFrame(minTimestampNanos = screen.frameGuardSince ?: 0L)
+        }
         if (!frameServable()) return@withContext null
-        val bmp = screen.display.current?.frames?.value ?: return@withContext null
+        val bmp = display.frames.value ?: return@withContext null
         runCatching { FrameGrid.sample(bmp.width, bmp.height, bmp::getPixel) }.getOrNull()
     }
 
@@ -166,10 +189,13 @@ internal class ScreenCapture(private val screen: AndroidScreen) {
         // 先看界面会不会安静下来:一直有变化就是还在加载
         val quiet = screen.withEventClock { clock -> clock.awaitQuiet(AndroidScreen.QUIET_MS, AndroidScreen.CHECK_CAP_MS) }
         // 安静时看两次;持续全黑只报画面不可用,不把黑像素当成防截屏的证据
+        val display = screen.display.current
         val black = mutableListOf<Boolean>()
+        if (display?.isMainDisplay == true) display.refreshFrame(force = true)
         screen.frameBlack()?.let(black::add)
         if (quiet) {
             screen.withEventClock { clock -> clock.awaitQuiet(AndroidScreen.SECOND_LOOK_QUIET_MS, AndroidScreen.SECOND_LOOK_CAP_MS) }
+            if (display?.isMainDisplay == true) display.refreshFrame(force = true)
             screen.frameBlack()?.let(black::add)
         }
         val r = read()

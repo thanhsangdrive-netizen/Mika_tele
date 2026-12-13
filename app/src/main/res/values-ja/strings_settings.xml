@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">人のように入力し、少し間を置きます</string>
     <string name="settings_pace_human">人に近いペース</string>
     <string name="settings_pace_human_detail">画面ごとに少し見てからタップ</string>
+    <string name="settings_use_main_screen">メイン画面で操作</string>
+    <string name="settings_use_main_screen_sub">バックグラウンドの仮想画面ではなく実際の画面上で直接操作します</string>
     <string name="settings_pace_per_app">アプリごとのペース</string>
     <string name="settings_pace_per_app_sub">速すぎると確認を求めるアプリだけ遅くする</string>
     <string name="settings_pace_per_app_search">アプリを検索</string>

@@ -34,7 +34,15 @@ internal class UserAppHandoff(private val screen: AndroidScreen) {
         }
         if (screen.checkOtherTasks && !screen.reserve(pkg)) return@withContext AndroidScreen.IN_USE_BY_OTHER
         screen.ensureDisplay()
-        val id = screen.display.get().displayId
+        val display = screen.display.get()
+        val id = display.displayId
+        if (id == Display.DEFAULT_DISPLAY) {
+            adopted = task
+            screen.targetPackage = pkg
+            screen._target.value = AndroidScreen.TargetApp(pkg, task, screen.userOf(task))
+            display.refreshFrame(force = true)
+            return@withContext ActionResult.Ok(changed = true, hint = "Operating directly on ${screen.appLabel(pkg) ?: pkg} ($pkg) on the main screen.")
+        }
         val moved = runCatching { shell.moveTask(task, id) }.getOrDefault(false)
         if (!moved) {
             // 挪不动(系统不让、任务刚没了):退回今天的做法,在 Mika 的屏上打开同一个 App
@@ -60,6 +68,10 @@ internal class UserAppHandoff(private val screen: AndroidScreen) {
         // 先放下目标,免得「目标被挪走」的看守把它又拉回来
         screen._target.value = null
         screen.targetPackage = null
+        if (screen.displayId == Display.DEFAULT_DISPLAY) {
+            adopted = -1
+            return@withContext ActionResult.Ok(changed = false, hint = "${target?.packageName ?: "The app"} is already in front on the user's screen.")
+        }
         if (!runCatching { screen.shell.moveTask(task, Display.DEFAULT_DISPLAY) }.getOrDefault(false)) {
             screen._target.value = target
             screen.targetPackage = target?.packageName

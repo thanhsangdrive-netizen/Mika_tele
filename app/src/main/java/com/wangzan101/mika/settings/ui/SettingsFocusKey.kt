@@ -9,6 +9,7 @@ object SettingsFocusKey {
 
     // 任务运行
     const val AUTONOMOUS = "autonomous"
+    const val USE_MAIN_SCREEN = "use_main_screen"
     const val POCKET_GUARD = "pocket_guard"
 
     // 任务运行 › 用量和上限
@@ -57,6 +58,7 @@ object SettingsFocusKey {
     /** 全部页内定位标识,供单测核对索引没有漏标或拼错。 */
     val ALL: Set<String> = setOf(
         AUTONOMOUS,
+        USE_MAIN_SCREEN,
         POCKET_GUARD,
         TOKEN_BUDGET,
         SHOW_TASK_COST,

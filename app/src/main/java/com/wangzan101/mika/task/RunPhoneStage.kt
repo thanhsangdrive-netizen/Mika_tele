@@ -31,7 +31,9 @@ import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.safety.gate.TargetAppRestoreFailed
 import com.wangzan101.mika.core.screen.uistate.ActionResult
 import com.wangzan101.mika.cap.phone.display.AgentDisplay
+import com.wangzan101.mika.cap.phone.display.AgentDisplayPort
 import com.wangzan101.mika.cap.phone.display.LazyAgentDisplay
+import com.wangzan101.mika.cap.phone.display.MainAgentDisplay
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.Prerequisites
 import kotlinx.coroutines.CancellationException
@@ -156,45 +158,55 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
     }.also { shell.asBinder().linkToDeath(it, 0) }
     shellBinder = shell.asBinder()
     side.launch { conn.shell.map { it != null }.collect { shellUp.value = it } }
+    val useMainScreen = FeatureFlags.get(service).useMainScreen()
     val agentDisplay = LazyAgentDisplay(metrics.widthPixels, metrics.heightPixels, sizeOf = { it.width to it.height }) {
-        suspend fun create() = resources.acquire(Dispatchers.IO, AgentDisplay::release) { AgentDisplay(shell, metrics.widthPixels, metrics.heightPixels, metrics.densityDpi, service.getSystemService(DisplayManager::class.java)) }
-        try {
-            create()
-        } catch (e: Exception) {
-            if (e is CancellationException || e !is IllegalStateException && e !is RemoteException) throw e
-            if (!service.otherRunHasDisplay(this@connectPhone)) throw e
-            // 外壳建不出第二块屏:本任务排在后面,等别的任务的屏都放掉再建
-            publish(TaskState.Held(GateReason.queued(WAITING_DISPLAY)))
-            while (service.otherRunHasDisplay(this@connectPhone)) delay(DISPLAY_RETRY_MS)
-            create()
-        }.also { d ->
-            activePhoneDisplay = d
-            runState._displayId.value = d.displayId
-            runState._pipInput.value = PipInputImpl(
-                shell,
-                d,
-                manualControl,
-                ::beginScreenControl,
-                ::continueAfterPipControl,
-                ::releaseScreenControl,
-                { pipTargetReady(d.displayId) },
-            )
-            side.launch {
-                combine(d.frames, runState._appShown.flow) { frame, shown -> frame to shown }.collect { (frame, shown) ->
-                    if (dispatcher?.surface != WEB) {
-                        val allowed = frame.takeIf { a.previewAllowed() }
+        if (useMainScreen) {
+            resources.acquire(Dispatchers.IO, AgentDisplayPort::release) {
+                MainAgentDisplay(a11y, shell, service.getSystemService(DisplayManager::class.java), metrics.widthPixels, metrics.heightPixels)
+            }.also { d ->
+                activePhoneDisplay = d
+                runState._displayId.value = d.displayId
+            }
+        } else {
+            suspend fun create() = resources.acquire(Dispatchers.IO, AgentDisplayPort::release) { AgentDisplay(shell, metrics.widthPixels, metrics.heightPixels, metrics.densityDpi, service.getSystemService(DisplayManager::class.java)) }
+            try {
+                create()
+            } catch (e: Exception) {
+                if (e is CancellationException || e !is IllegalStateException && e !is RemoteException) throw e
+                if (!service.otherRunHasDisplay(this@connectPhone)) throw e
+                // 外壳建不出第二块屏:本任务排在后面,等别的任务的屏都放掉再建
+                publish(TaskState.Held(GateReason.queued(WAITING_DISPLAY)))
+                while (service.otherRunHasDisplay(this@connectPhone)) delay(DISPLAY_RETRY_MS)
+                create()
+            }.also { d ->
+                activePhoneDisplay = d
+                runState._displayId.value = d.displayId
+                runState._pipInput.value = PipInputImpl(
+                    shell,
+                    d,
+                    manualControl,
+                    ::beginScreenControl,
+                    ::continueAfterPipControl,
+                    ::releaseScreenControl,
+                    { pipTargetReady(d.displayId) },
+                )
+                side.launch {
+                    combine(d.frames, runState._appShown.flow) { frame, shown -> frame to shown }.collect { (frame, shown) ->
                         if (dispatcher?.surface != WEB) {
-                            runState._frames.value = allowed
-                            runState._phoneFrames.value = allowed.takeIf { shown }
+                            val allowed = frame.takeIf { a.previewAllowed() }
+                            if (dispatcher?.surface != WEB) {
+                                runState._frames.value = allowed
+                                runState._phoneFrames.value = allowed.takeIf { shown }
+                            }
                         }
                     }
                 }
-            }
-            side.launch {
-                appAccess.state.collect {
-                    if (dispatcher?.surface != WEB && !a.previewAllowed()) {
-                        runState._frames.value = null
-                        runState._phoneFrames.value = null
+                side.launch {
+                    appAccess.state.collect {
+                        if (dispatcher?.surface != WEB && !a.previewAllowed()) {
+                            runState._frames.value = null
+                            runState._phoneFrames.value = null
+                        }
                     }
                 }
             }

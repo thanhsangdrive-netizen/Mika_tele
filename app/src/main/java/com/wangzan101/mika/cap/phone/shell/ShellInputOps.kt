@@ -127,7 +127,7 @@ internal fun ShellService.inputKeyevent(displayId: Int, keyCode: Int): Boolean {
 }
 
 internal fun ShellService.sendCtrlKey(displayId: Int, keyCode: Int): Int {
-    if (!ownDisplay(displayId)) return AsciiTextKeys.NOT_SENT
+    if (!operatableDisplay(displayId)) return AsciiTextKeys.NOT_SENT
     if (keyCode != KeyEvent.KEYCODE_A && keyCode != KeyEvent.KEYCODE_V) {
         Log.w(TAG, "refused ctrl key $keyCode")
         return AsciiTextKeys.NOT_SENT
@@ -148,7 +148,7 @@ internal fun ShellService.sendCtrlKey(displayId: Int, keyCode: Int): Int {
     } finally {
         if (modifierDown) {
             val up = event(KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.ACTION_UP, 0)
-            if (ownDisplay(displayId) && !inject(up, displayId) && !inject(up, displayId)) {
+            if (operatableDisplay(displayId) && !inject(up, displayId) && !inject(up, displayId)) {
                 Log.w(TAG, "could not release Ctrl on display $displayId")
             }
         }
@@ -157,7 +157,7 @@ internal fun ShellService.sendCtrlKey(displayId: Int, keyCode: Int): Int {
 
 @SuppressLint("DiscouragedPrivateApi")
 internal fun ShellService.sendAsciiText(displayId: Int, taskId: Int, packageName: String, text: String): Int {
-    if (displayId <= Display.DEFAULT_DISPLAY || !ownDisplay(displayId) || taskId < 0 || !AsciiTextKeys.supports(text)) {
+    if (displayId < Display.DEFAULT_DISPLAY || !operatableDisplay(displayId) || taskId < 0 || !AsciiTextKeys.supports(text)) {
         return AsciiTextKeys.NOT_SENT
     }
     val (events, targetUid) = runCatching {
@@ -178,7 +178,7 @@ internal fun ShellService.sendAsciiText(displayId: Int, taskId: Int, packageName
     }.getOrElse { return AsciiTextKeys.NOT_SENT }
 
     for (event in events) {
-        if (!ownDisplay(displayId) || (targetUid == null && topTaskId(displayId) != taskId)) {
+        if (!operatableDisplay(displayId) || (targetUid == null && topTaskId(displayId) != taskId)) {
             return AsciiTextKeys.UNCONFIRMED
         }
         event.source = InputDevice.SOURCE_KEYBOARD
@@ -205,7 +205,7 @@ internal fun ShellService.sendTap(displayId: Int, x: Int, y: Int): Boolean {
 }
 
 internal fun ShellService.sendStroke(displayId: Int, xs: IntArray, ys: IntArray, times: LongArray): Boolean {
-    if (!ownDisplay(displayId)) return false
+    if (!operatableDisplay(displayId)) return false
     val n = times.size
     if (n < 2 || n > STROKE_MAX_POINTS || xs.size != n || ys.size != n || times[0] != 0L ||
         times.last() > STROKE_MAX_MS || (1 until n).any { times[it] < times[it - 1] }
@@ -246,7 +246,7 @@ internal fun ShellService.sendTouchEvent(
     xs: FloatArray?,
     ys: FloatArray?,
 ): Boolean {
-    if (!ownDisplay(displayId)) return false
+    if (!operatableDisplay(displayId)) return false
     val ids = pointerIds ?: return false
     val px = xs ?: return false
     val py = ys ?: return false

@@ -40,6 +40,7 @@ fun DuringWorkScreen(
     onBack: () -> Unit,
     pocket: Boolean = false, onPocket: (Boolean) -> Unit = {},
     autonomous: Boolean = false, onAutonomous: (Boolean) -> Unit = {},
+    useMainScreen: Boolean = false, onUseMainScreen: (Boolean) -> Unit = {},
     operatingPace: OperatingPace = OperatingPace.DEFAULT, onOperatingPace: (OperatingPace) -> Unit = {},
     onOpenAppPace: () -> Unit = {},
     tokenBudget: Long? = null, onTokenBudget: (Long?) -> Unit = {},
@@ -59,6 +60,15 @@ fun DuringWorkScreen(
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.AUTONOMOUS),
             ) {
                 MikaSwitch(autonomous, onAutonomous, Modifier.testTag("work-autonomous"))
+            }
+            ListRow(
+                MikaIcons.Phone,
+                stringResource(R.string.settings_use_main_screen),
+                stringResource(R.string.settings_use_main_screen_sub),
+                onClick = { onUseMainScreen(!useMainScreen) },
+                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.USE_MAIN_SCREEN),
+            ) {
+                MikaSwitch(useMainScreen, onUseMainScreen, Modifier.testTag("work-use-main-screen"))
             }
         }
         // 口袋模式:防误触和做完锁屏都靠距离、光线传感器,一个开关管两件事

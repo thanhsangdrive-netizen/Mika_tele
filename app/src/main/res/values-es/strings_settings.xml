@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">Escribe como una persona, con pausas breves</string>
     <string name="settings_pace_human">Como una persona</string>
     <string name="settings_pace_human_detail">Mira cada pantalla un momento antes de tocar</string>
+    <string name="settings_use_main_screen">Operar en la pantalla principal</string>
+    <string name="settings_use_main_screen_sub">Actúa directamente en la pantalla real en lugar de la pantalla virtual en segundo plano</string>
     <string name="settings_pace_per_app">Ritmo por aplicación</string>
     <string name="settings_pace_per_app_sub">Más lento en apps que piden verificar si vas rápido</string>
     <string name="settings_pace_per_app_search">Buscar apps</string>

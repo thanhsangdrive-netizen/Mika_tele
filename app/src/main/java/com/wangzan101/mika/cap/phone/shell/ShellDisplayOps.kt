@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import android.view.Display
 import android.view.Surface
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.TAG
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.TASK_INFO
@@ -46,6 +47,10 @@ internal fun ShellService.displayGroup(displayId: Int): Int? = runCatching {
 
 /** 只往这个服务自己建的虚拟屏上启动,调用方传错屏号(比如主屏)也不会打扰用户。 */
 internal fun ShellService.ownDisplay(displayId: Int): Boolean = synchronized(displays) { displayId in displays }
+
+/** 可供任务操作的屏：自有虚拟屏，或用户开启「主屏操作」时的设备主屏（[Display.DEFAULT_DISPLAY]）。 */
+internal fun ShellService.operatableDisplay(displayId: Int): Boolean =
+    ownDisplay(displayId) || displayId == Display.DEFAULT_DISPLAY
 
 /**
  * STEAL_TOP_FOCUS_DISABLED 保住主屏焦点,但有的系统因此不再采纳后台 Activity 的转屏请求。

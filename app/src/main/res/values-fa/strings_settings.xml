@@ -44,6 +44,8 @@
     <string name="settings_pace_standard_detail">مثل آدم تایپ می‌کند، کمی مکث</string>
     <string name="settings_pace_human">شبیه انسان</string>
     <string name="settings_pace_human_detail">هر صفحه را کمی نگاه می‌کند بعد می‌زند</string>
+    <string name="settings_use_main_screen">اجرا روی صفحه اصلی</string>
+    <string name="settings_use_main_screen_sub">به‌جای نمایشگر مجازی پس‌زمینه، مستقیماً روی صفحه واقعی عمل می‌کند</string>
     <string name="settings_pace_per_app">سرعت به‌ازای هر برنامه</string>
     <string name="settings_pace_per_app_sub">کُند کردن برنامه‌هایی که در سرعت بالا تأیید می‌خواهند</string>
     <string name="settings_pace_per_app_search">جست‌وجوی برنامه‌ها</string>

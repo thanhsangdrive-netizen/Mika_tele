@@ -214,6 +214,7 @@ fun SettingsScreen(
         )
     }
     var showTaskCost by remember { mutableStateOf(flags.showTaskCost()) }
+    var useMainScreen by remember { mutableStateOf(flags.useMainScreen()) }
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
     var tokenBudget by remember { mutableStateOf(flags.taskTokenBudget()) }
     val capsuleMode by remember(flags) { flags.capsuleModeChanges() }.collectAsState(flags.capsuleMode())
@@ -404,6 +405,7 @@ fun SettingsScreen(
         SettingsPage.DuringWork -> DuringWorkScreen(
             onBack = back,
             autonomous = autonomous, onAutonomous = onAutonomous,
+            useMainScreen = useMainScreen, onUseMainScreen = { flags.setUseMainScreen(it); useMainScreen = it },
             pocket = pocket, onPocket = {
                 pocketPrefs.edit()
                     .putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, it)

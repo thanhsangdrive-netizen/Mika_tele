@@ -33,6 +33,8 @@
     <string name="settings_pace_standard_detail">يكتب كالإنسان مع توقفات قصيرة</string>
     <string name="settings_pace_human">أقرب إلى تصرف البشر</string>
     <string name="settings_pace_human_detail">ينظر إلى كل شاشة لحظة قبل اللمس</string>
+    <string name="settings_use_main_screen">التشغيل على الشاشة الرئيسية</string>
+    <string name="settings_use_main_screen_sub">التنفيذ مباشرة على الشاشة الفعلية بدلاً من الشاشة الافتراضية في الخلفية</string>
     <string name="settings_pace_per_app">سرعة لكل تطبيق</string>
     <string name="settings_pace_per_app_sub">إبطاء التطبيقات التي تطلب التحقق عند السرعة</string>
     <string name="settings_pace_per_app_search">ابحث في التطبيقات</string>

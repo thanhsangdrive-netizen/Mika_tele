@@ -237,6 +237,8 @@ class ShizukuShellUserService : IMikaShell.Stub {
 
     override fun keyInjectState(): Int = delegate.keyInjectState()
 
+    override fun captureMainScreen(): ParcelFileDescriptor? = delegate.captureMainScreen()
+
     override fun destroy() {
         runCatching { delegate.releaseAll() }
         exitProcess(0)

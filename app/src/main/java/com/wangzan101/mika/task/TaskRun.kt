@@ -9,7 +9,7 @@ import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.browser.UserBrowser
 import com.wangzan101.mika.cap.phone.PhoneServices
-import com.wangzan101.mika.cap.phone.display.AgentDisplay
+import com.wangzan101.mika.cap.phone.display.AgentDisplayPort
 import com.wangzan101.mika.cap.phone.display.PhoneViewport
 import com.wangzan101.mika.cap.phone.display.PipInput
 import com.wangzan101.mika.cap.phone.display.phoneViewport
@@ -206,7 +206,7 @@ class TaskRun(
         } ?: false
     }
 
-    @Volatile internal var activePhoneDisplay: AgentDisplay? = null
+    @Volatile internal var activePhoneDisplay: AgentDisplayPort? = null
     private var appliedViewport: Pair<Int, PhoneViewport>? = null
 
     override suspend fun resizeScreen(width: Int, height: Int): Boolean {
@@ -743,7 +743,7 @@ class TaskRun(
             try {
                 // 先定 Mika 屏上 App 的去留(留下的挪到主屏后面、正在出声的关掉)并释放屏,再还原静音:留下的不会突然出声
                 val apps = phone?.takeIf { !shellDied }?.let { p ->
-                    p.display.current?.let { d -> AppsAfterTaskEnd.finish(p.shell, d.displayId, c.afterTask) }
+                    p.display.current?.takeIf { !it.isMainDisplay }?.let { d -> AppsAfterTaskEnd.finish(p.shell, d.displayId, c.afterTask) }
                 }
                 c.record?.let { r ->
                     apps?.let { r.event(RunEvent.State(System.currentTimeMillis(), "apps_after_task", it.detail)) }

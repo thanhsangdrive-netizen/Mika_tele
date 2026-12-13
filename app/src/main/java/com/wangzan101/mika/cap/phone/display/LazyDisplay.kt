@@ -23,4 +23,4 @@ class LazyDisplay<T : Any>(width: Int, height: Int, private val sizeOf: ((T) -> 
     suspend fun get(): T = made ?: lock.withLock { made ?: create().also { made = it } }
 }
 
-typealias LazyAgentDisplay = LazyDisplay<AgentDisplay>
+typealias LazyAgentDisplay = LazyDisplay<AgentDisplayPort>

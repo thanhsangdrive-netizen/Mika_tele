@@ -66,6 +66,7 @@ internal object SettingsSearchIndex {
 
         SettingsSearchEntry("during_work", Page(SettingsPage.DuringWork), R.string.settings_during_work, emptyList()),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.AUTONOMOUS, R.string.dev_autonomy, listOf(R.string.settings_during_work)),
+        pageItem(SettingsPage.DuringWork, SettingsFocusKey.USE_MAIN_SCREEN, R.string.settings_use_main_screen, listOf(R.string.settings_during_work)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.POCKET_GUARD, R.string.pocket_mode_title, listOf(R.string.settings_during_work)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.OPERATING_PACE, R.string.settings_pace, listOf(R.string.settings_during_work)),
         SettingsSearchEntry("app_pace", Page(SettingsPage.AppPace), R.string.settings_pace_per_app, listOf(R.string.settings_during_work)),
