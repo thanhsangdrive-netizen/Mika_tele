@@ -1,0 +1,148 @@
+name: Mika Release APK
+
+# Build optimized signed APKs (perf buildType = release optimizations + signed)
+# and publish them directly to GitHub Releases.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (để trống sẽ tự đặt dạng v<version>-<sha>)"
+        required: false
+        default: ""
+      dev_install:
+        description: "Cài song song (com.wangzan101.mika.dev) thay vì gói chính (com.wangzan101.mika)"
+        type: boolean
+        required: false
+        default: false
+      run_tests:
+        description: "Chạy unit test trước khi đóng gói"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    name: Build and publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Cache signing keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: mika-release-keystore-v1
+
+      - name: Run unit tests
+        if: ${{ inputs.run_tests }}
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Build optimized APKs (perf)
+        env:
+          DEV_INSTALL: ${{ inputs.dev_install }}
+        run: |
+          extra_args=()
+          if [ "$DEV_INSTALL" = "true" ]; then
+            extra_args+=("-PdevInstall")
+          fi
+          ./gradlew :app:assemblePerf "${extra_args[@]}" --stacktrace
+
+      - name: Prepare release assets
+        id: prep
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          DEV_INSTALL: ${{ inputs.dev_install }}
+        run: |
+          set -euo pipefail
+          ver=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          short_sha="${GITHUB_SHA::7}"
+          suffix=""
+          pkg="com.wangzan101.mika"
+          if [ "$DEV_INSTALL" = "true" ]; then
+            suffix="-dev"
+            pkg="com.wangzan101.mika.dev"
+          fi
+          tag="${INPUT_TAG:-v${ver}${suffix}-${short_sha}}"
+
+          mkdir -p dist/release
+          arm64_apk=$(find app/build/outputs/apk/perf -maxdepth 2 -name '*arm64-v8a*.apk' | head -n1 || true)
+          universal_apk=$(find app/build/outputs/apk/perf -maxdepth 2 -name '*universal*.apk' | head -n1 || true)
+
+          if [ -n "$arm64_apk" ]; then
+            cp "$arm64_apk" "dist/release/Mika-${tag}-arm64.apk"
+          fi
+          if [ -n "$universal_apk" ]; then
+            cp "$universal_apk" "dist/release/Mika-${tag}-universal.apk"
+          fi
+          if [ -z "$arm64_apk" ] && [ -z "$universal_apk" ]; then
+            fallback_apk=$(find app/build/outputs/apk/perf -maxdepth 2 -name '*.apk' | head -n1)
+            cp "$fallback_apk" "dist/release/Mika-${tag}.apk"
+          fi
+
+          (cd dist/release && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh dist/release
+
+          {
+            echo "tag=${tag}"
+            echo "version=${ver}"
+            echo "pkg=${pkg}"
+            echo "short_sha=${short_sha}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload release APKs as artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Mika-Release-${{ steps.prep.outputs.tag }}
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.prep.outputs.tag }}
+          VERSION: ${{ steps.prep.outputs.version }}
+          PKG: ${{ steps.prep.outputs.pkg }}
+          SHORT_SHA: ${{ steps.prep.outputs.short_sha }}
+        run: |
+          set -euo pipefail
+          notes=$(cat <<EOF
+          Mika **v${VERSION}** (\`${SHORT_SHA}\`) — bao gồm chế độ **Thao tác trên màn hình chính** (đã sửa lỗi màn đen).
+
+          - **Package:** \`${PKG}\`
+          - **Khuyên dùng:** chọn bản \`arm64.apk\` cho đa số điện thoại Android hiện nay (nhỏ gọn hơn); dùng \`universal.apk\` nếu máy không phải arm64.
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/release/* --clobber
+          else
+            gh release create "$TAG" dist/release/* \
+              --target "$GITHUB_SHA" \
+              --title "Mika ${TAG}" \
+              --notes "$notes"
+          fi
