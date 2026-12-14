@@ -34,7 +34,6 @@ class TaskFailureCopyTest {
         FailureCode.IllegalHeader to emptyList(),
         FailureCode.QuotaExceeded to emptyList(),
         FailureCode.TaskBudget(9001) to listOf("9001"),
-        FailureCode.DailyBudget("ProvZ", 7777) to listOf("ProvZ", "7777"),
         FailureCode.ProactiveBudget to emptyList(),
         FailureCode.ModelNotFound("", "") to emptyList(),
         FailureCode.ModelNotFound("modelQ", "") to listOf("modelQ"),

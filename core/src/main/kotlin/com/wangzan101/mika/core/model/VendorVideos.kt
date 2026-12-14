@@ -40,6 +40,7 @@ private fun sizeOf(aspect: String, resolution: String, sep: String = "x"): Strin
 object DashScopeWan : VideoBackend {
     override val id = "dashscope-wan"
     override val modelHint = "wan2.7-t2v"
+    override val models = listOf("wan2.7-t2v", "wan2.7-i2v")
     private val HOSTS = setOf("dashscope.aliyuncs.com", "dashscope-intl.aliyuncs.com")
 
     override fun serves(baseUrl: String) = hostOf(baseUrl)?.host in HOSTS
@@ -100,6 +101,7 @@ object DashScopeWan : VideoBackend {
 object MiniMaxHailuo : VideoBackend {
     override val id = "minimax-hailuo"
     override val modelHint = "MiniMax-Hailuo-2.3"
+    override val models = listOf("MiniMax-Hailuo-2.3", "MiniMax-Hailuo-02")
     private val HOSTS = setOf("api.minimax.cn", "api.minimaxi.com", "api.minimax.io", "api.minimax.chat")
 
     override fun serves(baseUrl: String) = hostOf(baseUrl)?.host in HOSTS
@@ -163,6 +165,7 @@ object MiniMaxHailuo : VideoBackend {
 object ZhipuCogVideo : VideoBackend {
     override val id = "zhipu-cogvideo"
     override val modelHint = "cogvideox-3"
+    override val models = listOf("cogvideox-3", "cogvideox-flash")
 
     override fun serves(baseUrl: String): Boolean {
         val u = hostOf(baseUrl) ?: return false
@@ -214,6 +217,7 @@ object ZhipuCogVideo : VideoBackend {
 object SiliconFlowVideo : VideoBackend {
     override val id = "siliconflow-video"
     override val modelHint = "Wan-AI/Wan2.2-T2V-A14B"
+    override val models = listOf("Wan-AI/Wan2.2-T2V-A14B", "Wan-AI/Wan2.2-I2V-A14B")
 
     override fun serves(baseUrl: String) = hostOf(baseUrl)?.host in setOf("api.siliconflow.cn", "api.siliconflow.com")
 
@@ -254,11 +258,12 @@ object SiliconFlowVideo : VideoBackend {
 /**
  * 可灵新版接口(API Key 直接作 Bearer):POST `/text-to-video/{模型}` 或 `/image-to-video/{模型}`,
  * GET `/tasks?task_ids=`,状态 submitted / processing / succeeded / failed,成功后 `outputs[0].url`。
- * 文档只写了 `api-singapore.klingai.com` 一个地址;可灵没有聊天接口,在视频页「添加视频服务」里填地址和 Key。
+ * 文档只写了 `api-singapore.klingai.com` 一个地址;可灵没有聊天接口,在目录或视频页点它,进它自己的填 Key 页。
  */
 object KlingVideo : VideoBackend {
     override val id = "kling"
     override val modelHint = "kling-4.0"
+    override val defaultBaseUrl = "https://api-singapore.klingai.com"
 
     override fun serves(baseUrl: String) = hostOf(baseUrl)?.host?.endsWith(".klingai.com") == true
 

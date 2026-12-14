@@ -19,7 +19,6 @@
     <string name="task_fail_illegal_header">API Key 含有無法使用的字元。請在設定 › 模型裡只貼上金鑰本身，不要帶說明文字、換行或表情符號。</string>
     <string name="task_fail_quota">模型帳戶額度已用完，請檢查服務商帳戶的餘額或方案。</string>
     <string name="task_fail_task_budget">已達到本任務 %1$d Token 的預算上限，任務沒有完成。</string>
-    <string name="task_fail_daily_budget">服務商「%1$s」已達到今天 %2$d Token 的預算上限，任務沒有完成。本地日期變更後會自動恢復。</string>
     <string name="task_fail_proactive_budget">主動能力已達到今天的預算上限。本地日期變更後會自動恢復。</string>
     <string name="task_fail_check_generic">請到設定 › 模型檢查模型名稱和 Base URL 是否正確。</string>
     <string name="task_fail_check_named">去設定 › 模型，檢查模型名稱（要填完整的模型 ID，例如 Gemini 的模型名稱類似 gemini-flash-latest）或改用對應的預設。</string>

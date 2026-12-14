@@ -195,10 +195,6 @@
     <string name="mcp_custom_timeout">연결 시간 초과(초)</string>
     <string name="mcp_custom_preview">결과 미리보기 길이</string>
     <string name="mcp_custom_budget">작업별 비용 예산</string>
-    <string name="settings_token_budget_unlimited">제한 없음</string>
-    <string name="settings_token_budget_custom">사용자 지정 Token 예산</string>
-    <string name="settings_token_budget_apply">사용</string>
-    <string name="settings_token_budget_invalid">%1$s~%2$s 사이의 정수를 입력하세요.</string>
     <string name="settings_path_sidebar">사이드바</string>
     <string name="settings_extensions">확장</string>
     <string name="settings_advanced_other">기타</string>

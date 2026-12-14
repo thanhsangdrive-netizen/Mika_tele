@@ -14,7 +14,6 @@
     <string name="vendor_search_hint">Найти сервис</string>
     <string name="vendor_added">Добавлен</string>
     <string name="vendor_separate">%1$s подключается отдельно</string>
-    <string name="vendor_other_ways">Другие способы</string>
     <string name="vendor_signin">Войти через аккаунт</string>
     <string name="vendor_signin_sub">Ключ API не нужен</string>
     <string name="vendor_local">Локальные модели</string>
@@ -22,7 +21,6 @@
     <string name="vendor_custom_sub">Прокси или свой сервер: адрес и ключ</string>
     <string name="vendor_none">Ничего не найдено</string>
     <string name="vendor_unconnected">Умеют, но не добавлены</string>
-    <string name="vendor_more">Другие сервисы, которые это умеют</string>
     <string name="vendor_custom_url">Свой адрес</string>
     <string name="vendor_custom_url_hint">Ретранслятор или прокси: введите адрес сами</string>
     <string name="vendor_test_reads_all">Получит все модели, доступные по этому ключу</string>
@@ -35,4 +33,6 @@
     <string name="vendor_saved_main">Основная модель: %1$s</string>
     <string name="vendor_group_chat">Чат · %1$d</string>
     <string name="vendor_group_other">Другое · %1$d</string>
+    <string name="vendor_empty">Провайдеров пока нет</string>
+    <string name="vendor_signin_note">Используйте подписку или баланс, за которые уже платите. API-ключ не нужен.</string>
 </resources>

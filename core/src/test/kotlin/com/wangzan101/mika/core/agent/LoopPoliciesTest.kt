@@ -83,9 +83,6 @@ class LoopPoliciesTest {
         val task = StopRules.modelFailed(ModelError.TaskBudgetExceeded(5, 5)) as TaskState.Failed
         assertEquals(FailKind.TokenLimit, task.kind)
         assertTrue(task.reason.contains("5"))
-        val daily = StopRules.modelFailed(ModelError.DailyBudgetExceeded("服务商甲", 10_000, 10_000)) as TaskState.Failed
-        assertEquals(FailKind.TokenLimit, daily.kind)
-        assertTrue(daily.reason.contains("服务商甲") && daily.reason.contains("本地日期"))
     }
 
     // ---- 卡住提醒 ----

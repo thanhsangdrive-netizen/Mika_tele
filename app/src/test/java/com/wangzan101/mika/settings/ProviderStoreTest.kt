@@ -57,8 +57,8 @@ class ProviderStoreTest {
 
     private val setups = mutableListOf<ClientSetup>()
 
-    private fun store(dailyUsage: (String) -> Long = { 0L }) = ProviderStore(
-        tmp.root, AesGcmKeyCipher { key }, userAgent = "Mika/1.2.3", dailyUsage = dailyUsage,
+    private fun store() = ProviderStore(
+        tmp.root, AesGcmKeyCipher { key }, userAgent = "Mika/1.2.3",
     ) { cfg, apiKey, endpoint, setup ->
         built += cfg to apiKey
         setups += setup
@@ -156,7 +156,6 @@ class ProviderStoreTest {
         )
         s.addProviderKey(p.id, "k2")
         s.setProviderNickname(p.id, "Work")
-        assertTrue(s.setDailyTokenBudget(p.id, 50_000))
         assertTrue(s.use(ModelRole.Main, p.id, "llama3", none))
         val other = s.connect(
             "DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com", "dk",
@@ -173,7 +172,6 @@ class ProviderStoreTest {
         assertEquals("Ollama", updated.name)
         assertEquals("Work", updated.nickname)
         assertEquals("http://machine.local:11434/v1", updated.baseUrl)
-        assertEquals(50_000L, updated.dailyTokenBudget)
         assertEquals(setOf("llama3"), updated.verifiedModels)
         assertEquals(listOf("k1", "k2"), s.providerKeys(p.id))
         val mainCfg = s.configFor(ModelRole.Main)!!
@@ -187,7 +185,6 @@ class ProviderStoreTest {
         assertEquals("http://machine.local:11434/v1", persisted.baseUrl)
         assertEquals("Ollama", persisted.name)
         assertEquals("Work", persisted.nickname)
-        assertEquals(50_000L, persisted.dailyTokenBudget)
         assertEquals(listOf("k1", "k2"), reloaded.providerKeys(p.id))
         assertEquals("http://machine.local:11434/v1", reloaded.configFor(ModelRole.Main)!!.baseUrl)
     }
@@ -300,7 +297,6 @@ class ProviderStoreTest {
                 assertTrue(s.saveGroup(ModelGroup("g1", "Pool", members = listOf(GroupMember(mainCfg.id)))))
                 assertTrue(s.setModelContext(mainCfg.id, ModelContextSettings(windowTokens = 200_000, readTimeoutSeconds = 90)))
                 assertTrue(s.setModelVision(p.id, "routed-chat", true))
-                assertTrue(s.setDailyTokenBudget(p.id, 100_000))
 
                 assertEquals(BaseUrlUpdate.Updated, s.updateProviderBaseUrl(p.id, newBase))
 
@@ -314,7 +310,6 @@ class ProviderStoreTest {
                 assertEquals(listOf(mainCfg.id), s.group("g1")?.members?.map { it.configId })
                 assertEquals(ModelContextSettings(windowTokens = 200_000, readTimeoutSeconds = 90), updated.contextSettings["routed-chat"])
                 assertEquals(mapOf("routed-chat" to true), updated.visionOverrides)
-                assertEquals(100_000L, updated.dailyTokenBudget)
 
                 newServer.enqueue(
                     MockResponse()
@@ -683,20 +678,8 @@ class ProviderStoreTest {
         assertTrue(s.setMainFallback(0, "a"))
         s.save(cfg("b"), "sk-b")
         assertTrue(s.setMainFallback(1, "b"))
-        val (models, _) = s.mainFallbackChain()
+        val models = s.mainFallbackChain()
         assertEquals(1, models.size)
-    }
-
-    @Test fun fallbackChainIdentifiesProvidersWithTheSameDisplayNameSeparately() {
-        val s = store()
-        val primary = connected(s, name = "Gateway")
-        val backup = s.connect("Gateway", ProviderConfig.Kind.OpenAiCompat,
-            "https://backup.test/v1", "backup-key", listOf(ListedModel("m1")))
-        s.use(ModelRole.Main, primary.id, "m1", none)
-        s.use(ModelRole.Light, backup.id, "m1", none)
-        assertTrue(s.setMainFallback(0, s.configFor(ModelRole.Light)!!.id))
-
-        assertEquals(listOf(backup.id), s.mainFallbackChain().second)
     }
 
     @Test fun isMainModelMatchesCurrentMain() {
@@ -1760,73 +1743,7 @@ class ProviderStoreTest {
         assertEquals(Usage(3, 2), seen.first().second)
     }
 
-    @Test fun dailyTokenBudgetPersistsClearsAndRejectsInvalidValues() {
-        val s = store()
-        val p = connected(s)
-        assertNull(s.provider(p.id)!!.dailyTokenBudget)
-        assertTrue(s.setDailyTokenBudget(p.id, 10_000))
-        assertEquals(10_000L, store().provider(p.id)!!.dailyTokenBudget)
-        for (invalid in listOf(0L, 9_999L, 100_000_001L)) {
-            assertFalse(s.setDailyTokenBudget(p.id, invalid))
-            assertEquals(10_000L, s.provider(p.id)!!.dailyTokenBudget)
-        }
-        assertTrue(s.setDailyTokenBudget(p.id, null))
-        assertNull(store().provider(p.id)!!.dailyTokenBudget)
-        assertFalse(s.setDailyTokenBudget("missing", 10_000))
-    }
-
-    @Test fun malformedSavedDailyBudgetLoadsAsUnlimited() {
-        val s = store()
-        val p = connected(s)
-        assertTrue(s.setDailyTokenBudget(p.id, 10_000))
-        val file = File(tmp.root, "providers.json")
-        file.writeText(file.readText().replace("\"dailyTokenBudget\":10000", "\"dailyTokenBudget\":1"))
-        assertNull(store().provider(p.id)!!.dailyTokenBudget)
-    }
-
-    @Test fun failedDailyBudgetSaveLeavesTheActiveAndPersistedValuesAlone() {
-        val s = store()
-        val p = connected(s)
-        assertTrue(s.setDailyTokenBudget(p.id, 10_000))
-        val blocked = File(tmp.root, "providers.json.tmp")
-        assertTrue(blocked.mkdir())
-        assertFalse(s.setDailyTokenBudget(p.id, 20_000))
-        assertEquals(10_000L, s.provider(p.id)!!.dailyTokenBudget)
-        assertTrue(blocked.delete())
-        assertEquals(10_000L, store().provider(p.id)!!.dailyTokenBudget)
-    }
-
-    @Test fun dailyBudgetRejectsOnlyItsOwnProviderWithoutAffectingOtherCalls() = runTest {
-        val used = mutableMapOf<String, Long>()
-        val seen = mutableListOf<UsageSource>()
-        val s = ProviderStore(
-            tmp.root, AesGcmKeyCipher { key }, dailyUsage = { used[it] ?: 0 },
-            usage = { source, _ -> seen += source },
-        ) { cfg, _, _, _ -> FakeModel(cfg.capabilities) }
-        val limited = connected(s, name = "Limited")
-        val available = connected(s, name = "Available")
-        s.use(ModelRole.Main, limited.id, "m1", none)
-        s.use(ModelRole.Light, available.id, "m1", none)
-        assertTrue(s.setDailyTokenBudget(limited.id, 10_000))
-        assertTrue(s.setDailyTokenBudget(available.id, 10_000))
-        used[limited.id] = 10_000
-        used[available.id] = 9_999
-
-        try {
-            s.modelFor(ModelRole.Main)!!.complete("s", emptyList(), emptyList())
-            fail("达到每日预算的服务商应停止下一次请求")
-        } catch (e: ModelError.DailyBudgetExceeded) {
-            assertEquals("Limited", e.providerName)
-            assertEquals(limited.id, e.providerId)
-            assertEquals(10_000L, e.limit)
-            assertEquals(10_000L, e.used)
-        }
-        assertTrue("拒绝时不记一笔不存在的调用", seen.isEmpty())
-        s.modelFor(ModelRole.Light)!!.complete("s", emptyList(), emptyList())
-        assertEquals(listOf(available.id), seen.map { it.providerId })
-    }
-
-    /** 主动能力和服务商各有各的预算:用真的账本记账、也从它查当天用量。 */
+    /** 主动能力的预算:用真的账本记账、也从它查当天用量。 */
     private class Budgets(dir: File) {
         var clock = java.time.Instant.parse("2026-11-10T04:00:00Z").toEpochMilli()
         val ledger = UsageLedger(File(dir, "usage.json"), now = { clock }, flushDelayMs = 60_000, zone = { java.time.ZoneOffset.UTC })
@@ -1834,26 +1751,18 @@ class ProviderStoreTest {
     }
 
     private fun budgeted(b: Budgets) = ProviderStore(
-        tmp.root, AesGcmKeyCipher { key }, usage = b.ledger, dailyUsage = b.ledger::providerTokensToday,
+        tmp.root, AesGcmKeyCipher { key }, usage = b.ledger,
         proactiveUsage = b.ledger::proactiveTokensToday, proactiveLimit = { b.proactiveLimit },
         proactiveCalls = b.ledger::proactiveCallsToday,
     ) { cfg, _, _, _ -> FakeModel(cfg.capabilities) }
 
-    @Test fun proactiveCallIgnoresTheProviderDailyBudgetAndDoesNotCountTowardsIt() = runTest {
+    @Test fun proactiveCallIsRecordedAsProactiveUnderTheMainConfig() = runTest {
         val b = Budgets(tmp.newFolder())
         val s = budgeted(b)
         val p = connected(s)
         s.use(ModelRole.Main, p.id, "m1", none)
-        assertTrue(s.setDailyTokenBudget(p.id, 10_000))
-        b.ledger.record(UsageSource(p.id, "P", "m1", UsagePurpose.Main), Usage(10_000, 0))
-
-        try {
-            s.modelFor(ModelRole.Main)!!.complete("s", emptyList(), emptyList())
-            fail("服务商今天的预算已用完")
-        } catch (_: ModelError.DailyBudgetExceeded) {}
         s.proactiveModel()!!.complete("s", emptyList(), emptyList())
 
-        assertEquals("主动能力的用量不动服务商的「今日已用」", 10_000L, b.ledger.providerTokensToday(p.id))
         assertEquals(5L, b.ledger.proactiveTokensToday())
         val proactive = b.ledger.snapshot().rows.single { it.key.purpose == UsagePurpose.Proactive }
         assertEquals("轻量用主模型时记在主模型那条配置名下", UsageKey(p.id, "m1", UsagePurpose.Proactive), proactive.key)
@@ -1865,7 +1774,6 @@ class ProviderStoreTest {
         val p = connected(s)
         s.use(ModelRole.Main, p.id, "m1", none)
         s.use(ModelRole.Light, p.id, "m2", none)
-        assertTrue(s.setDailyTokenBudget(p.id, 10_000))
         b.proactiveLimit = 10_000
         // 另一家记的主动能力用量也算在同一份预算里
         b.ledger.record(UsageSource("other", "O", "x", UsagePurpose.Proactive), Usage(10_000, 0))
@@ -1881,7 +1789,7 @@ class ProviderStoreTest {
         assertEquals("拒绝时不记一笔不存在的调用", before, b.ledger.snapshot())
 
         s.modelFor(ModelRole.Main)!!.complete("s", emptyList(), emptyList())
-        assertEquals(5L, b.ledger.providerTokensToday(p.id))
+        assertEquals("主模型照常调用", 5L, b.ledger.snapshot().rows.single { it.key.purpose == UsagePurpose.Main }.counts.let { it.input + it.output })
 
         // 第二天恢复
         b.clock += 24 * UsageLedger.HOUR_MS
@@ -1921,7 +1829,7 @@ class ProviderStoreTest {
         try {
             val b = Budgets(tmp.newFolder())
             val s = ProviderStore(
-                tmp.root, AesGcmKeyCipher { key }, usage = b.ledger, dailyUsage = b.ledger::providerTokensToday,
+                tmp.root, AesGcmKeyCipher { key }, usage = b.ledger,
                 proactiveUsage = b.ledger::proactiveTokensToday, proactiveLimit = { b.proactiveLimit },
                 proactiveCalls = b.ledger::proactiveCallsToday,
             )

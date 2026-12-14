@@ -14,7 +14,6 @@
     <string name="vendor_search_hint">서비스 이름 검색</string>
     <string name="vendor_added">추가됨</string>
     <string name="vendor_separate">%1$s은(는) 따로 설정해야 함</string>
-    <string name="vendor_other_ways">다른 방법</string>
     <string name="vendor_signin">계정으로 로그인</string>
     <string name="vendor_signin_sub">API 키 필요 없음</string>
     <string name="vendor_local">로컬 모델</string>
@@ -22,7 +21,6 @@
     <string name="vendor_custom_sub">중계·자체 호스팅: 주소와 키 입력</string>
     <string name="vendor_none">결과 없음</string>
     <string name="vendor_unconnected">가능·미추가</string>
-    <string name="vendor_more">이 작업이 가능한 다른 서비스</string>
     <string name="vendor_custom_url">사용자 지정 주소</string>
     <string name="vendor_custom_url_hint">중계·프록시: 주소를 직접 입력</string>
     <string name="vendor_test_reads_all">이 키로 쓸 수 있는 모든 모델을 불러옵니다</string>
@@ -35,4 +33,6 @@
     <string name="vendor_saved_main">기본 모델: %1$s</string>
     <string name="vendor_group_chat">채팅 · %1$d</string>
     <string name="vendor_group_other">기타 용도 · %1$d</string>
+    <string name="vendor_empty">아직 제공업체가 없습니다</string>
+    <string name="vendor_signin_note">이미 결제한 구독이나 잔액을 사용합니다. API 키가 필요 없습니다.</string>
 </resources>

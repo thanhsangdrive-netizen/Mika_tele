@@ -19,10 +19,6 @@ import com.wangzan101.mika.ui.components.ValueTone
 object PhoneSetupCopy {
     val TITLE: String get() = tr(R.string.phone_title)
     val INTRO: String get() = tr(R.string.phone_intro)
-    /** 引导页清单下面的一句脚注。 */
-    val INTRO_SHORT: String get() = tr(R.string.phone_intro_short)
-    /** 清单上方的「第 N 步，共 M 步」。 */
-    fun progress(n: Int, total: Int): String = tr(R.string.phone_progress, n, total)
     val DIAGNOSTICS: String get() = tr(R.string.diagnostics_copy)
     val LATER: String get() = tr(R.string.phone_later)
     /** 引导页顶栏上的短标题。 */

@@ -195,10 +195,6 @@
     <string name="mcp_custom_timeout">Тайм-аут соединения (секунды)</string>
     <string name="mcp_custom_preview">Длина предпросмотра результата</string>
     <string name="mcp_custom_budget">Бюджет стоимости на задачу</string>
-    <string name="settings_token_budget_unlimited">Без ограничения</string>
-    <string name="settings_token_budget_custom">Свой бюджет токенов</string>
-    <string name="settings_token_budget_apply">Использовать</string>
-    <string name="settings_token_budget_invalid">Введите целое число от %1$s до %2$s.</string>
     <string name="settings_path_sidebar">Боковая панель</string>
     <string name="settings_extensions">Расширения</string>
     <string name="settings_advanced_other">Прочее</string>

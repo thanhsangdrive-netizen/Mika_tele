@@ -22,7 +22,6 @@ internal fun failureText(code: FailureCode): String = when (code) {
     FailureCode.IllegalHeader -> tr(R.string.task_fail_illegal_header)
     FailureCode.QuotaExceeded -> tr(R.string.task_fail_quota)
     is FailureCode.TaskBudget -> tr(R.string.task_fail_task_budget, code.limit)
-    is FailureCode.DailyBudget -> tr(R.string.task_fail_daily_budget, code.provider, code.limit)
     FailureCode.ProactiveBudget -> tr(R.string.task_fail_proactive_budget)
     is FailureCode.ModelNotFound -> {
         val check = tr(if (code.model.isEmpty()) R.string.task_fail_check_generic else R.string.task_fail_check_named)

@@ -39,7 +39,7 @@ internal object StopRules {
 
     /** 模型调用失败(重试过仍不行,或重试也没用)。 */
     fun modelFailed(e: Throwable): TaskState.Failed = when (e) {
-        is ModelError.TaskBudgetExceeded, is ModelError.DailyBudgetExceeded, is ModelError.ProactiveBudgetExceeded ->
+        is ModelError.TaskBudgetExceeded, is ModelError.ProactiveBudgetExceeded ->
             FailureTexts.failed(FailureCode.of(e), FailKind.TokenLimit)
         is ModelError -> FailureTexts.failed(FailureCode.of(e), FailKind.Model)
         else -> FailureTexts.failed(FailureCode.ModelException(e.message ?: e::class.simpleName.orEmpty()), FailKind.Model)

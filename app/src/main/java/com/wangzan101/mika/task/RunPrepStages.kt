@@ -60,7 +60,7 @@ internal suspend fun TaskRun.assembleModels(snapshot: TaskModelSnapshot): RunMod
         KnowledgeStore(KnowledgeStore.loadBundled(), userNotes, learnedNotes) to GuideCatalog.loadBundled()
     }
     return RunModels(model, pageLoan, light, decision, routedLight, vision, visionFallbacks, lightFallbacks,
-        snapshot.mainFallbacks, snapshot.mainProviderIds, knowledge, skills)
+        snapshot.mainFallbacks, knowledge, skills)
 }
 
 internal suspend fun TaskRun.assembleRecord(a: RunAssembly): RunRecord {

@@ -196,8 +196,6 @@ object ModelsCopy {
 
     // ---------- 用账号登录(xAI、OpenRouter;ChatGPT 的在上面) ----------
 
-    val SIGN_IN_GROUP: String get() = tr(R.string.signin_group)
-    val KEY_GROUP: String get() = tr(R.string.signin_key_group)
     val SIGN_IN_RUNNING: String get() = tr(R.string.signin_running)
     val SIGN_IN_USE_KEY: String get() = tr(R.string.signin_use_key)
     val SIGN_IN_BUSY: String get() = tr(R.string.signin_busy)

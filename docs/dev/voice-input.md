@@ -110,7 +110,7 @@
   每个地址都过 `DownloadUrls.requireTrusted`:只认清单给出的地址本身,或 HTTPS 镜像前缀套在 Release 地址上;上游只认 HuggingFace 固定提交,和清单写明的、同样固定提交的 `raw.githubusercontent.com` 原始文件。
   下载走 `NetProxy`,不绑定 Wi-Fi;按流量计费的网络先弹窗写明大小;剩余空间少于包大小加 50 MB(`VoicePackStore.SPACE_MARGIN`)不开始。
   只在用户点「下载」时开始;进程被杀算失败,重试即可。
-- **导入**:系统文件选择器选一个 zip(文件可以在包 id 子目录里,也可以不在)或多个文件,按清单逐个核对文件名、大小和 SHA-256,不在清单里的忽略;缺文件或对不上就拒绝,并说出是哪个文件。通过后走和下载同一套 staging、提交。卡片上的「复制下载地址」给出各文件的 Release 地址,可以在电脑上下好再导入。
+- **导入**:系统文件选择器选一个 zip(文件可以在包 id 子目录里,也可以不在)或多个文件,按清单逐个核对文件名、大小和 SHA-256,不在清单里的忽略;缺文件或对不上就拒绝,并说出是哪个文件。通过后走和下载同一套 staging、提交。界面上已经没有导入和「复制下载地址」的入口,`VoicePackInstaller.import` 留着,入口以后需要再接。
 - **推理后端与扩展点**(`OnDeviceBackend.kt`):`OnDeviceSttBackend`(`id`、`supports(family)`、`abiSupported()`、`load(InstalledVoicePack, EngineOptions)`)加载出 `OnDeviceSttEngine`(`transcribe(pcm, language)`,16 kHz 单声道 PCM 进、文字出,`language` 为 null 是自动;`close` 释放)。
   `OnDeviceBackends` 是后端注册表,和 `VoiceAdapterRegistry` 一样构造时传入列表,测试换成假的;`InstalledVoicePack.file(role)` 按 `role` 取文件,不按文件名;加载失败抛 `OnDeviceSttException`(`Missing`、`Corrupt`、`Kind.OutOfMemory`、`Timeout`、`Unsupported`)。
   接新模型分三种,越往后改动越大:sherpa-onnx 已接的 `family` 只在清单加一条、发一版 App;sherpa-onnx 支持但这里没接的类型,在 `SherpaOnnxBackend.modelConfig` 加一个分支;别的推理库新写一个 `OnDeviceSttBackend`,登记进注册表,库随 APK 发布。
@@ -130,6 +130,6 @@
   只有自带识别不能用时才会走离线模型。
   「自动」没有备援链:`backupsFor` 只在选了具体模型时才返回链。
 - **通话不用语音包**:`CascadeEngine.listenRef` 把 `OnDevice` 模型排除掉,应用内通话和 AI 接打电话的听写模型列表里也不显示语音包;只装了语音包的用户,通话得到 `StandardBlocker.NoListenModel`,和只用手机自带识别的用户一样。整段识别放在通话里延迟太高,以后实测够快再单独放开。
-- **界面**(`voice/ui/VoicePacksSection.kt`、`VoicePacksViewModel.kt`):「设置 › 模型 › 语音 › 语音输入 › 离线语音包」单独一页,每个包一张卡片(名称、语言、大小、许可、状态、下载/取消/删除、从文件导入、复制下载地址),推荐给当前界面语言的排最前并标「推荐」;语音输入的选择列表里装好的包标「本机 · 离线」。不在首次启动时推销下载。
+- **界面**(`voice/ui/VoicePacksSection.kt`、`VoicePacksViewModel.kt`):「设置 › 模型 › 语音 › 语音输入 › 语音包」单独一页,每个包一行(名称、语言、大小或「已下载」),右边一个按钮(下载 / 取消带百分比 / 删除;有新版是更新加删除,损坏是重新下载),下载失败的原因写在那一行下面;最下面一行「通过镜像下载」。推荐给当前界面语言的排最前并标「推荐」。语音输入页(`voice/ui/SpeechInputPage.kt`)的「这台手机」一组只列装好的包,选着的包文件不在时也列出并标「需要下载」;最后一行「语音包」进这一页。不在首次启动时推销下载。
 
 `content-transcribe` 技能是 Agent 转写**音频文件**,和这里的语音输入是两件事,互不依赖。

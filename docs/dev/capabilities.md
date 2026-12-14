@@ -60,7 +60,7 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
   找到配对窗口就发「输入配对码」(无障碍在读码时才晚 5 秒),动作「填配对码」带 RemoteInput(不要求解锁、不给生成的回复);没人填就隔 8、20、40 秒再弹,最多三次,每次都重新响铃弹出,已换成别的内容就不再弹。
   填的码先在本地规范(空格、各种横线、全角数字)并校验 6 位,不对当场在同一条通知里提示、不去试;对的马上换成「正在配对…」(配对开始前一直是它,不按填码前的状态再算一条),成功变「配对成功」后自己消失;码不对、过期或窗口关了,在同一条通知里说去拿新码再填,输入框留着。
   无障碍没开时引导页用三行编号小图示讲这三步,页面里直接填码的兜底照旧。
-  设置向导(`app/settings/ui/PhoneSetupScreen.kt`)的状态机是纯函数 `PhoneSetupFlow`(`core/device/shell/PhoneSetupFlow.kt`),打开无障碍设置后，引导会等服务连上并由用户点「我已经打开了，下一步」。
+  设置向导(`app/settings/ui/PhoneSetupScreen.kt`)的状态机是纯函数 `PhoneSetupFlow`(`core/device/shell/PhoneSetupFlow.kt`),打开无障碍设置后，引导会等服务连上并由用户点「开始自动设置」。能自动协助时(`AssistedDeveloperSetup.kt`)系统里没有无线调试的手机,开完开发者选项和 USB 调试就停(`AssistOutcome.NeedsComputer`),把 Mika 叫回前台,引导页换成「用电脑启动一次」;不管自动还是手动,没有无线调试的手机前几步做完就是这一屏(`SetupScreens.pick`)。
   开发者选项、USB 调试、无线调试读到开启时会自动打勾，读到关闭时会停在对应步骤。
   需要手动确认时，向导将确认记进 `SetupInputs.confirmed`。
   用户可以跳过无障碍并手动配对，也可以从通知或向导页输入配对码。
@@ -109,7 +109,7 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
   没配对时收下助手,引擎记下「是电脑起的」(`BuiltinShellPlatform.usbStarted`),状态照常是运行中,后续(补上那几项能力、打开无障碍)和配对后一样:`commandRunner` 助手在时经助手的 `runCommand` 跑命令,不在才连已配对的 adbd。
   助手起来后,若本机端口开着,Mika 趁用户在手机旁让这个端口认下自己的钥匙(`BuiltinShellEngine.askLocalPort`,系统弹「允许 USB 调试」);认下后重新启动方式是 `HelperRestart.LocalPort`:到下次重启前,助手停了、Mika 更新了,Mika 都经 `127.0.0.1:5555` 自己再起助手,不用电脑和配对;端口不再认 Mika 的钥匙时清掉这个记录。
   手机重启后端口关了,这样起的助手也没了;没配对过时 Mika 自己起不来,新进程先等一会儿(还活着的助手会自己来交接),等不到就报 `BuiltinShellFailure.UsbHelperStopped`(「手机助手已停止」:再在电脑上跑一次命令,或配对无线调试让它自动恢复),开机自动恢复也不去动无线调试;解除配对把这个记录一并清掉。
-  引导页平时不给这条路,只在需要时(`SetupView.usbFallback`,由 `PhoneSetupFlow` 算)在当前这一步里放一张卡片「这台手机打不开无线调试?改用电脑启动」,是一句说明、命令和复制按钮。
+  系统里没有无线调试时,开发者选项和 USB 调试做完,引导页整屏就是「用电脑启动一次」(命令、复制、等电脑运行)。有无线调试的手机平时不给这条路,只在需要时(`SetupView.usbFallback`,由 `PhoneSetupFlow` 算)在手动清单的当前这一步里放一张卡片「这台手机打不开无线调试?改用电脑启动」,是一句说明、命令和复制按钮。
   需要的情况:系统里没有 `adb_wifi_enabled` 这项设置(`SetupInputs.wirelessMissing`;原版安卓 11 起开机时总会把它写成 0 或 1,开着关着都读得到,读不到说明系统没带无线调试,读出错不下结论);用户在无线调试一步点了「找不到无线调试?」(这一步平时唯一的一行提示);配对窗口一直找不到、连不上、电脑起的助手停了,或用户说开了无线调试、助手却读到关着;停在无线调试一步、配对一步(还没找到配对窗口)或自动连接(`PhoneSetupFlow.stallPoint`)45 秒没有进展(`SetupInputs.stalledMs`,换了地方从头算)。
   前两项要走到无线调试一步才给(电脑启动也要先做完开发者选项和 USB 调试)。
   卡片出现过就留着(记进 `SetupInputs.usbAsked`),到成功为止。

@@ -19,7 +19,6 @@
     <string name="task_fail_illegal_header">Kunci API berisi karakter yang tidak dapat dipakai. Di Pengaturan › Model, tempel kuncinya saja tanpa catatan, baris baru, atau emoji.</string>
     <string name="task_fail_quota">Kuota akun model sudah habis. Periksa saldo atau paket akun penyedia Anda.</string>
     <string name="task_fail_task_budget">Anggaran %1$d token untuk tugas ini tercapai; tugas tidak selesai.</string>
-    <string name="task_fail_daily_budget">Penyedia “%1$s” mencapai anggaran hari ini sebesar %2$d token; tugas tidak selesai. Akan pulih otomatis saat tanggal lokal berganti.</string>
     <string name="task_fail_proactive_budget">Fitur proaktif mencapai anggaran hari ini. Akan pulih otomatis saat tanggal lokal berganti.</string>
     <string name="task_fail_check_generic">Periksa nama model dan Base URL di Pengaturan › Model.</string>
     <string name="task_fail_check_named">Di Pengaturan › Model, periksa nama model (gunakan ID model lengkap; untuk Gemini seperti gemini-flash-latest) atau beralih ke preset yang sesuai.</string>

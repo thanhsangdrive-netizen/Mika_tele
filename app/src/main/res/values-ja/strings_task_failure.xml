@@ -19,7 +19,6 @@
     <string name="task_fail_illegal_header">API キーに使用できない文字が含まれています。設定 › モデルでキーそのものだけを貼り付け、説明文・改行・絵文字を含めないでください。</string>
     <string name="task_fail_quota">モデルアカウントの利用枠を使い切りました。プロバイダーのアカウント残高やプランを確認してください。</string>
     <string name="task_fail_task_budget">このタスクの予算 %1$d トークンに達し、タスクは完了しませんでした。</string>
-    <string name="task_fail_daily_budget">プロバイダー「%1$s」が本日の予算 %2$d トークンに達し、タスクは完了しませんでした。ローカルの日付が変わると自動的に戻ります。</string>
     <string name="task_fail_proactive_budget">プロアクティブ機能が本日の予算上限に達しました。ローカルの日付が変わると自動的に戻ります。</string>
     <string name="task_fail_check_generic">設定 › モデルでモデル名と Base URL が正しいか確認してください。</string>
     <string name="task_fail_check_named">設定 › モデルで、モデル名（完全なモデル ID。Gemini なら gemini-flash-latest のような形）を確認するか、対応するプリセットに切り替えてください。</string>

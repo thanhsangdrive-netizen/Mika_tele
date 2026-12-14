@@ -195,10 +195,6 @@
     <string name="mcp_custom_timeout">接続タイムアウト(秒)</string>
     <string name="mcp_custom_preview">結果プレビューの長さ</string>
     <string name="mcp_custom_budget">タスクあたりのコスト上限</string>
-    <string name="settings_token_budget_unlimited">制限なし</string>
-    <string name="settings_token_budget_custom">カスタム Token 予算</string>
-    <string name="settings_token_budget_apply">使用</string>
-    <string name="settings_token_budget_invalid">%1$s〜%2$s の整数を入力してください。</string>
     <string name="settings_path_sidebar">サイドバー</string>
     <string name="settings_extensions">拡張</string>
     <string name="settings_advanced_other">その他</string>

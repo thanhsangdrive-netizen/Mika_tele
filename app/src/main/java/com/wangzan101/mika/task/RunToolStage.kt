@@ -204,8 +204,9 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         videoAspect = com.wangzan101.mika.settings.VideoSettingsState.DEFAULT_ASPECT,
         videoResolution = com.wangzan101.mika.settings.VideoSettingsState.DEFAULT_RESOLUTION,
         transcribeProvider = ::transcribePort,
-        audioSaveEnabled = audioSettings.state.value.saveEnabled,
-        audioAskBeforeSave = audioSettings.state.value.askBeforeSave,
+        // 存音频和存图片一样:用户在对话里叫存就存,不另外确认
+        audioSaveEnabled = true,
+        audioAskBeforeSave = false,
         audioSpeakTool = audioSettings.state.value.speakTool,
         onSandboxCommand = { phoneRuntime.sandboxNote(StatusCopy.sandboxCommand(it, phoneRuntime.sandboxOnline())) },
         onSandboxProgress = { phoneRuntime.sandboxNote(StatusCopy.sandboxProgress(it, phoneRuntime.sandboxOnline())) },

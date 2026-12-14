@@ -14,7 +14,6 @@
     <string name="vendor_search_hint">Buscar proveedores</string>
     <string name="vendor_added">Añadido</string>
     <string name="vendor_separate">%1$s se configura aparte</string>
-    <string name="vendor_other_ways">Otras formas</string>
     <string name="vendor_signin">Iniciar sesión con una cuenta</string>
     <string name="vendor_signin_sub">Sin clave de API</string>
     <string name="vendor_local">Modelos locales</string>
@@ -22,7 +21,6 @@
     <string name="vendor_custom_sub">Relay o servidor propio: URL y clave</string>
     <string name="vendor_none">Sin resultados</string>
     <string name="vendor_unconnected">Pueden hacerlo, sin añadir</string>
-    <string name="vendor_more">Más proveedores que pueden hacerlo</string>
     <string name="vendor_custom_url">URL personalizada</string>
     <string name="vendor_custom_url_hint">Relay o proxy: escribe la dirección</string>
     <string name="vendor_test_reads_all">Lee todos los modelos que puede usar esta clave</string>
@@ -35,4 +33,6 @@
     <string name="vendor_saved_main">Modelo principal: %1$s</string>
     <string name="vendor_group_chat">Chat · %1$d</string>
     <string name="vendor_group_other">Otros usos · %1$d</string>
+    <string name="vendor_empty">Aún no hay proveedores</string>
+    <string name="vendor_signin_note">Usa una suscripción o saldo que ya pagas. No hace falta clave API.</string>
 </resources>

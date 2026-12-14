@@ -4,7 +4,6 @@ import com.wangzan101.mika.core.model.ModelGroup
 import com.wangzan101.mika.core.model.Capabilities
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.OpenAiServiceTier
-import com.wangzan101.mika.core.model.usage.TokenBudgetLimits
 import kotlinx.serialization.json.add
 import java.io.IOException
 
@@ -248,15 +247,6 @@ fun ProviderStore.setModelServiceTier(providerId: String, model: String, tier: O
         if (model.isBlank() || !p.supportsServiceTier(model)) return false
         val tiers = if (tier == null) p.serviceTiers - model else p.serviceTiers + (model to tier)
         return saveProviderSettings(p.copy(serviceTiers = tiers))
-    }
-}
-
-/** 修改这家每日 Token 预算；写盘失败时保留内存和盘上原值。 */
-fun ProviderStore.setDailyTokenBudget(providerId: String, limit: Long?): Boolean {
-    return synchronized(this) {
-        if (limit != null && !TokenBudgetLimits.valid(limit)) return false
-        val p = provider(providerId) ?: return false
-        return saveProviderSettings(p.copy(dailyTokenBudget = limit))
     }
 }
 

@@ -14,7 +14,6 @@
     <string name="vendor_search_hint">Tìm nhà cung cấp</string>
     <string name="vendor_added">Đã thêm</string>
     <string name="vendor_separate">%1$s cần thiết lập riêng</string>
-    <string name="vendor_other_ways">Cách khác</string>
     <string name="vendor_signin">Đăng nhập bằng tài khoản</string>
     <string name="vendor_signin_sub">Không cần API key</string>
     <string name="vendor_local">Mô hình cục bộ</string>
@@ -22,7 +21,6 @@
     <string name="vendor_custom_sub">Trung chuyển hoặc tự lưu trữ: nhập địa chỉ và key</string>
     <string name="vendor_none">Không tìm thấy</string>
     <string name="vendor_unconnected">Làm được, chưa thêm</string>
-    <string name="vendor_more">Thêm nhà cung cấp làm được việc này</string>
     <string name="vendor_custom_url">Địa chỉ tùy chỉnh</string>
     <string name="vendor_custom_url_hint">Trung chuyển, proxy: tự nhập địa chỉ</string>
     <string name="vendor_test_reads_all">Đọc mọi mô hình mà khóa này dùng được</string>
@@ -35,4 +33,6 @@
     <string name="vendor_saved_main">Mô hình chính: %1$s</string>
     <string name="vendor_group_chat">Trò chuyện · %1$d</string>
     <string name="vendor_group_other">Mục đích khác · %1$d</string>
+    <string name="vendor_empty">Chưa có nhà cung cấp</string>
+    <string name="vendor_signin_note">Dùng gói đăng ký hoặc số dư bạn đã trả. Không cần API key.</string>
 </resources>

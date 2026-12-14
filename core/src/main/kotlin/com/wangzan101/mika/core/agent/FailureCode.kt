@@ -24,7 +24,6 @@ sealed interface FailureCode {
     data object IllegalHeader : FailureCode
     data object QuotaExceeded : FailureCode
     data class TaskBudget(val limit: Long) : FailureCode
-    data class DailyBudget(val provider: String, val limit: Long) : FailureCode
     data object ProactiveBudget : FailureCode
     /** [detail] 是服务端原话(已去掉末尾句号),没有为空;[model] 不知道为空。 */
     data class ModelNotFound(val model: String, val detail: String) : FailureCode
@@ -63,7 +62,6 @@ sealed interface FailureCode {
             is ModelError.IllegalHeader -> IllegalHeader
             is ModelError.QuotaExceeded -> QuotaExceeded
             is ModelError.TaskBudgetExceeded -> TaskBudget(e.limit)
-            is ModelError.DailyBudgetExceeded -> DailyBudget(e.providerName, e.limit)
             is ModelError.ProactiveBudgetExceeded -> ProactiveBudget
             is ModelError.ModelNotFound -> ModelNotFound(e.model, if (e.detail.isEmpty()) "" else quoted(e.detail))
             is ModelError.ModelNotAvailable -> ModelNotAvailable(e.model)
@@ -122,8 +120,6 @@ object FailureTexts {
         FailureCode.IllegalHeader -> "API Key 含有无法使用的字符。请在设置 › 模型里只粘贴密钥本身，不要带说明文字、换行或表情。"
         FailureCode.QuotaExceeded -> "模型账户额度已用完,请检查服务商账户的余额或套餐。"
         is FailureCode.TaskBudget -> "已达到本任务 ${code.limit} Token 的预算上限,任务没有完成。"
-        is FailureCode.DailyBudget ->
-            "服务商「${code.provider}」已达到今天 ${code.limit} Token 的预算上限,任务没有完成。本地日期变更后会自动恢复。"
         FailureCode.ProactiveBudget -> "主动能力已达到今天的预算上限。本地日期变更后会自动恢复。"
         is FailureCode.ModelNotFound -> {
             // 404 不一定是模型名不对(地址不对,或网关、中转服务说的别的情况):有原话时照原话说,不断定模型不存在

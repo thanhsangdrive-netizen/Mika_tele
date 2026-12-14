@@ -145,15 +145,11 @@ class LegacyVoiceMigrationTest {
                 protocol = com.wangzan101.mika.settings.TtsProtocol.OpenAiSpeech,
                 voice = "alloy",
                 speed = 1.25f,
-                streaming = true,
             ),
         )
         voice.setEnabled(false)
         voice.setAutoRead(true)
         voice.setSpeakTool(true)
-        voice.setSaveEnabled(true)
-        voice.setAskBeforeSave(false)
-        voice.setMaxChars(345)
         val legacyVoiceState = voice.state.value
 
         val realtimeBackend = ProfileBackend()
@@ -240,7 +236,6 @@ class LegacyVoiceMigrationTest {
         assertEquals(legacyVoiceState, voice.state.value)
         assertEquals("alloy", voice.state.value.choice?.voice)
         assertEquals(1.25f, voice.state.value.choice?.speed)
-        assertEquals(true, voice.state.value.choice?.streaming)
 
         val volcRef = VoiceModelRef("realtime:volc-profile", "volc-model", VoiceCapability.REALTIME)
         val openAiRef = VoiceModelRef("realtime:openai-profile", "gpt-realtime-test", VoiceCapability.REALTIME)
@@ -290,12 +285,9 @@ class LegacyVoiceMigrationTest {
         cases.forEach { (legacyProtocol, protocol) ->
             val legacyState = VoiceSettingsState(
                 enabled = false,
-                choice = VoiceChoice("p-tts", "voice-model", legacyProtocol, "Kore", 1.75f, streaming = false),
+                choice = VoiceChoice("p-tts", "voice-model", legacyProtocol, "Kore", 1.75f),
                 autoRead = true,
                 speakTool = true,
-                saveEnabled = true,
-                askBeforeSave = false,
-                maxCharsPerSpeak = 456,
             )
             val fixture = Fixture(LegacyVoiceSnapshot(tts = legacyState))
 
@@ -307,7 +299,6 @@ class LegacyVoiceMigrationTest {
             assertEquals(legacyState, fixture.source.snapshot.tts)
             assertEquals("Kore", fixture.source.snapshot.tts.choice?.voice)
             assertEquals(1.75f, fixture.source.snapshot.tts.choice?.speed)
-            assertEquals(false, fixture.source.snapshot.tts.choice?.streaming)
         }
     }
 

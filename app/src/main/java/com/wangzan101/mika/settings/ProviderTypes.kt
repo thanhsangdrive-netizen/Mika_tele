@@ -94,8 +94,6 @@ data class Provider(
     val contextSettings: Map<String, ModelContextSettings> = emptyMap(),
     /** 用户说的某个模型能不能看图(按模型名):比列表和预设初值都算数,见 [ModelOptions.seesImages]。 */
     val visionOverrides: Map<String, Boolean> = emptyMap(),
-    /** 这家每天所有模型、用途合计的已报告 Token 预算；null 不限制。 */
-    val dailyTokenBudget: Long? = null,
     /** OpenAI 直连和 ChatGPT 登录的速度档位，按模型名保存。 */
     val serviceTiers: Map<String, OpenAiServiceTier> = emptyMap(),
     /** 用户标为 TTS 的模型名，独立于对话用途和服务商模型列表。 */

@@ -87,7 +87,6 @@ internal class RunModels(
     val visionFallbacks: List<ChatModel>,
     val lightFallbacks: List<ChatModel>,
     val mainFallbacks: List<ChatModel>,
-    val mainProviderIds: List<String?>,
     val knowledge: KnowledgeStore,
     val skills: GuideCatalog,
 )

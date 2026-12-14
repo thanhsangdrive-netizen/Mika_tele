@@ -1,6 +1,21 @@
 package com.wangzan101.mika.settings.ui.models
 
 import androidx.compose.foundation.layout.Arrangement
+import com.wangzan101.mika.ui.components.pressScale
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -75,20 +90,23 @@ object VendorDirectoryRequest {
 }
 
 /**
- * 某一用途页下面的「能做、还没接」:表里能做 [ability]、还没添加的几家,点了直接去填 Key;最后一行打开按这一样筛好的目录。
- * [added] 为已添加的服务商。
+ * 某一用途页下面的「能做、还没接」:表里能做 [ability]、还没添加的几家,点了直接去填 Key。
  */
 @Composable
-internal fun UnconnectedVendors(ability: Ability, providers: List<Provider>, onAsk: (VendorDirectoryRequest.Ask) -> Unit) {
-    val missing = Vendors.offering(ability).filter { v -> v.presets.isNotEmpty() && providers.none { Vendors.of(it) == v } }
+internal fun UnconnectedVendors(
+    ability: Ability, providers: List<Provider>, onAsk: (VendorDirectoryRequest.Ask) -> Unit,
+    /** 不靠聊天服务商接的几家(只做视频的可灵):能在这页接、已经接好了没有。 */
+    ownKeyPage: (Vendor) -> Boolean = { false }, added: (Vendor) -> Boolean = { false },
+) {
+    val missing = Vendors.offering(ability).filter { v ->
+        (v.presets.isNotEmpty() || ownKeyPage(v)) && providers.none { Vendors.of(it) == v } && !added(v)
+    }
     GroupLabel(stringResource(R.string.vendor_unconnected))
     GroupCard {
         missing.forEachIndexed { i, v ->
             ListRow(null, v.name, abilityLine(v.abilities), first = i == 0,
                 onClick = { onAsk(VendorDirectoryRequest.Ask(ability, v.id)) }, modifier = Modifier.testTag("unconnected-${v.id}")) { RowChevron() }
         }
-        ListRow(MikaIcons.Plus, stringResource(R.string.vendor_more), first = missing.isEmpty(),
-            onClick = { onAsk(VendorDirectoryRequest.Ask(ability)) }, modifier = Modifier.testTag("unconnected-more")) { RowChevron() }
     }
 }
 
@@ -120,7 +138,10 @@ internal fun VendorProvidersSection(
 ) {
     val c = MikaTheme.colors
     GroupCard {
-        ListRow(MikaIcons.Phone, stringResource(R.string.vendor_device), abilityLine(listOf(Ability.Listen, Ability.Speak)),
+        // 一家聊天服务商都没有:先说一句为什么要接,下面就是「添加服务商」
+        if (ui.providers.isEmpty()) {
+            ListRow(null, stringResource(R.string.vendor_empty), ModelSetupCopy.LEAD, first = true, modifier = Modifier.testTag("vendor-empty"))
+        } else ListRow(MikaIcons.Phone, stringResource(R.string.vendor_device), abilityLine(listOf(Ability.Listen, Ability.Speak)),
             first = true, onClick = actions.openVoiceCatalog, modifier = Modifier.testTag("vendor-row-device")) {
             if (actions.openVoiceCatalog != null) RowChevron()
         }
@@ -166,7 +187,7 @@ enum class VendorFilter(val abilities: Set<Ability>) {
 }
 
 @Composable
-private fun filterName(f: VendorFilter): String = when (f) {
+internal fun filterName(f: VendorFilter): String = when (f) {
     VendorFilter.All -> stringResource(R.string.vendor_filter_all)
     VendorFilter.Voice -> stringResource(R.string.vendor_filter_voice)
     VendorFilter.Chat -> abilityName(Ability.Chat)
@@ -185,7 +206,9 @@ class VendorDirectoryActions(
 
 /**
  * 「添加服务商」目录:上面按名字搜,下面按能做什么筛;每家写清能做什么,已经接好的标「已接」。
- * 账号登录、本地模型、自定义接口放在最下面。
+ * 账号登录、本地模型、自定义接口是筛选下面一行小按钮，只列这次筛的能力用得上的：
+ * 聊天三样都有，出图只有自定义接口（OpenAI 兼容的中转也能出图），视频、语音、搜索没有。
+ * 搜索时这一行收起，搜不到的话给一行「自定义接口」。
  */
 @Composable
 internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, actions: VendorDirectoryActions) {
@@ -203,12 +226,18 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
         }
     }
     val q = query.trim()
+    val ways = OtherWay.entries.filter { w -> w.abilities.any { it in filter.abilities } }
+    if (q.isEmpty() && ways.isNotEmpty()) OtherWaysRow(ways, actions, Modifier.padding(bottom = 14.dp))
     val shown = Vendors.all.filter { v ->
         v.abilities.any { it in filter.abilities } && (q.isEmpty() || v.name.contains(q, ignoreCase = true) ||
             v.presets.any { it.contains(q, ignoreCase = true) })
     }
     if (shown.isEmpty()) {
         com.wangzan101.mika.ui.components.FooterNote(stringResource(R.string.vendor_none))
+        if (OtherWay.Custom in ways) GroupCard(Modifier.padding(top = 12.dp)) {
+            ListRow(MikaIcons.Link, stringResource(R.string.vendor_custom), stringResource(R.string.vendor_custom_sub), first = true,
+                onClick = actions.custom, modifier = Modifier.testTag("vendor-custom")) { RowChevron() }
+        }
     } else {
         GroupCard {
             shown.forEachIndexed { i, v ->
@@ -224,15 +253,38 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
             }
         }
     }
-    if (q.isEmpty() && (filter == VendorFilter.All || filter == VendorFilter.Chat)) {
-        GroupLabel(stringResource(R.string.vendor_other_ways))
-        GroupCard {
-            ListRow(MikaIcons.Person, stringResource(R.string.vendor_signin), stringResource(R.string.vendor_signin_sub), first = true,
-                onClick = actions.signIn, modifier = Modifier.testTag("vendor-signin")) { RowChevron() }
-            ListRow(MikaIcons.Phone, stringResource(R.string.vendor_local), "Ollama · LM Studio",
-                onClick = actions.local, modifier = Modifier.testTag("vendor-local")) { RowChevron() }
-            ListRow(MikaIcons.Link, stringResource(R.string.vendor_custom), stringResource(R.string.vendor_custom_sub),
-                onClick = actions.custom, modifier = Modifier.testTag("vendor-custom")) { RowChevron() }
+}
+
+/** 目录里服务商以外的三种接法；[abilities] 是接上以后能用来做的事，决定在哪个筛选下出现。 */
+private enum class OtherWay(val abilities: Set<Ability>) {
+    SignIn(setOf(Ability.Chat)), Local(setOf(Ability.Chat)), Custom(setOf(Ability.Chat, Ability.Image))
+}
+
+/** 一行三格的小按钮：图标加名字；不满三个时也按三分之一宽排，不拉满一行。 */
+@Composable
+private fun OtherWaysRow(ways: List<OtherWay>, actions: VendorDirectoryActions, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ways.forEach { w ->
+            when (w) {
+                OtherWay.SignIn -> WayButton(MikaIcons.Person, stringResource(R.string.vendor_signin), actions.signIn, "vendor-signin")
+                OtherWay.Local -> WayButton(MikaIcons.Phone, stringResource(R.string.vendor_local), actions.local, "vendor-local")
+                OtherWay.Custom -> WayButton(MikaIcons.Link, stringResource(R.string.vendor_custom), actions.custom, "vendor-custom")
+            }
         }
+        repeat(OtherWay.entries.size - ways.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun RowScope.WayButton(icon: ImageVector, label: String, onClick: () -> Unit, tag: String) {
+    val c = MikaTheme.colors
+    Row(
+        Modifier.weight(1f).height(40.dp).pressScale().clip(RoundedCornerShape(12.dp)).background(c.surface)
+            .clickable(onClick = onClick).padding(horizontal = 6.dp).testTag(tag),
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(16.dp), tint = c.ink2)
+        Text(label, fontSize = 13.5.sp, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

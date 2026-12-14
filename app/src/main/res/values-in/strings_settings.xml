@@ -195,10 +195,6 @@
     <string name="mcp_custom_timeout">Waktu tunggu koneksi (detik)</string>
     <string name="mcp_custom_preview">Panjang pratinjau hasil</string>
     <string name="mcp_custom_budget">Anggaran biaya per tugas</string>
-    <string name="settings_token_budget_unlimited">Tanpa batas</string>
-    <string name="settings_token_budget_custom">Anggaran token kustom</string>
-    <string name="settings_token_budget_apply">Pakai</string>
-    <string name="settings_token_budget_invalid">Masukkan bilangan bulat dari %1$s sampai %2$s.</string>
     <string name="settings_path_sidebar">Bilah samping</string>
     <string name="settings_extensions">Ekstensi</string>
     <string name="settings_advanced_other">Lainnya</string>

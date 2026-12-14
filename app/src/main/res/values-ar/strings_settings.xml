@@ -195,10 +195,6 @@
     <string name="mcp_custom_timeout">مهلة الاتصال (بالثواني)</string>
     <string name="mcp_custom_preview">طول معاينة النتيجة</string>
     <string name="mcp_custom_budget">ميزانية التكلفة لكل مهمة</string>
-    <string name="settings_token_budget_unlimited">بلا حد</string>
-    <string name="settings_token_budget_custom">ميزانية Token مخصصة</string>
-    <string name="settings_token_budget_apply">استخدام</string>
-    <string name="settings_token_budget_invalid">أدخل عددًا صحيحًا من %1$s إلى %2$s.</string>
     <string name="settings_path_sidebar">الشريط الجانبي</string>
     <string name="settings_extensions">الإضافات</string>
     <string name="settings_advanced_other">أخرى</string>

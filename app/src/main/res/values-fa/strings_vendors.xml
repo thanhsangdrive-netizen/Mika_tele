@@ -14,7 +14,6 @@
     <string name="vendor_search_hint">جستجوی سرویس</string>
     <string name="vendor_added">افزوده شد</string>
     <string name="vendor_separate">%1$s جداگانه راه‌اندازی می‌شود</string>
-    <string name="vendor_other_ways">راه‌های دیگر</string>
     <string name="vendor_signin">ورود با حساب</string>
     <string name="vendor_signin_sub">کلید API لازم نیست</string>
     <string name="vendor_local">مدل‌های محلی</string>
@@ -22,7 +21,6 @@
     <string name="vendor_custom_sub">واسط یا سرور خودتان: نشانی و کلید</string>
     <string name="vendor_none">چیزی پیدا نشد</string>
     <string name="vendor_unconnected">می‌تواند، افزوده نشده</string>
-    <string name="vendor_more">سرویس‌های دیگری که این کار را می‌کنند</string>
     <string name="vendor_custom_url">نشانی دلخواه</string>
     <string name="vendor_custom_url_hint">رله یا پراکسی: نشانی را خودتان وارد کنید</string>
     <string name="vendor_test_reads_all">همهٔ مدل‌هایی که این کلید می‌تواند استفاده کند خوانده می‌شود</string>
@@ -35,4 +33,6 @@
     <string name="vendor_saved_main">مدل اصلی: %1$s</string>
     <string name="vendor_group_chat">گفتگو · %1$d</string>
     <string name="vendor_group_other">کاربردهای دیگر · %1$d</string>
+    <string name="vendor_empty">هنوز ارائه‌دهنده‌ای نیست</string>
+    <string name="vendor_signin_note">از اشتراک یا اعتباری که از قبل پرداخت کرده‌اید استفاده کنید. کلید API لازم نیست.</string>
 </resources>

@@ -14,7 +14,6 @@
     <string name="vendor_search_hint">Cari penyedia</string>
     <string name="vendor_added">Ditambahkan</string>
     <string name="vendor_separate">%1$s perlu diatur terpisah</string>
-    <string name="vendor_other_ways">Cara lain</string>
     <string name="vendor_signin">Masuk dengan akun</string>
     <string name="vendor_signin_sub">Tanpa API key</string>
     <string name="vendor_local">Model lokal</string>
@@ -22,7 +21,6 @@
     <string name="vendor_custom_sub">Relay atau server sendiri: isi alamat dan key</string>
     <string name="vendor_none">Tidak ditemukan</string>
     <string name="vendor_unconnected">Bisa, belum ditambahkan</string>
-    <string name="vendor_more">Penyedia lain yang bisa</string>
     <string name="vendor_custom_url">Alamat kustom</string>
     <string name="vendor_custom_url_hint">Relay atau proxy: isi alamat sendiri</string>
     <string name="vendor_test_reads_all">Membaca semua model yang bisa dipakai kunci ini</string>
@@ -35,4 +33,6 @@
     <string name="vendor_saved_main">Model utama: %1$s</string>
     <string name="vendor_group_chat">Obrolan · %1$d</string>
     <string name="vendor_group_other">Kegunaan lain · %1$d</string>
+    <string name="vendor_empty">Belum ada penyedia</string>
+    <string name="vendor_signin_note">Gunakan langganan atau saldo yang sudah kamu bayar. Tidak perlu API key.</string>
 </resources>

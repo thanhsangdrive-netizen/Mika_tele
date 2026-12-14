@@ -177,9 +177,8 @@ class AgentLoop(
     internal val reviewFinalAnswer: Boolean = true,
     /** 同一网站、App 里连着做对外动作(发送、提交)时两次之间的间隔;默认不等。 */
     internal val outwardPacing: OutwardPacing = OutwardPacing.Off,
-    /** 主模型的备援链；[modelChainProviderIds] 与主模型和备援模型平行。 */
+    /** 主模型的备援链。 */
     internal val modelFallbacks: List<ChatModel> = emptyList(),
-    internal val modelChainProviderIds: List<String?> = emptyList(),
     internal val trace: RunTrace? = null,
     /** 插件提示词钩子:拼好的系统提示词发模型前过它;为 null 时原样发。 */
     internal val promptTransform: (suspend (String) -> String)? = null,
@@ -204,7 +203,7 @@ class AgentLoop(
         tools.observer = { record { order.observed(RunEvent.Observed.of(it)) } }
     }
 
-    internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, autonomous, trace, modelFallbacks, modelChainProviderIds)
+    internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, autonomous, trace, modelFallbacks)
     /** 本任务的上下文生成器(外壳、预算、已给过的参考资料)。 */
     internal var ctx = ContextBuilder()
     /** 本任务里用户发来的屏幕(开局时建)。 */

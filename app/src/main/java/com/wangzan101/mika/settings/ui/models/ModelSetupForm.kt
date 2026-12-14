@@ -54,171 +54,43 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.ui.openInBrowser
 
-/** 添加服务商:先是「用账号登录」一组(不用填 Key),再是填 Key 的:预设胶囊 → (自定义时)接口类型和地址 → API Key →「测试并保存」。 */
+/** 自定义接口的「接口类型」一行:四种接口,一行放不下时折到下一行。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AddProviderForm(
-    ui: ModelSetupUi, actions: ModelSetupActions, standalone: Boolean = false,
-    /** 从目录点了某一家进来:只给这几个预设(一个时不显示胶囊),不显示账号登录。为 null 时给全部。 */
-    only: List<String>? = null,
-) {
+internal fun KindRow(f: AddForm, setKind: (ProviderConfig.Kind) -> Unit) {
     val c = MikaTheme.colors
-    val f = ui.form
-    var confirmUntested by remember { mutableStateOf(false) }
-    if (!standalone) {
-        Text(
-            ModelsCopy.ADD_PROVIDER, Modifier.padding(top = 16.dp, bottom = 8.dp),
-            style = MikaType.Body, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-        )
-    }
-    // Sign-in options (ChatGPT, xAI, OpenRouter)
-    if (only == null) AccountSignInGroup(ui, actions.openSignIn, actions.openProvider)
-    // 填 Key 的一组:预设胶囊
-    val presets = only?.let { labels -> ProviderPresets.all.filter { it.label in labels } } ?: ProviderPresets.all
-    if (only == null) GroupLabel(ModelsCopy.KEY_GROUP)
-    if (presets.size > 1) FlowRow(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        presets.forEach { p ->
-            SelectChip(if (p == ProviderPresets.custom) stringResource(R.string.preset_custom) else p.label, f.preset == p.label, { actions.selectPreset(p.label) }, Modifier.testTag("preset-${p.label}"))
+        Text(ModelSetupCopy.KIND, Modifier.padding(end = 12.dp), style = MikaType.Body, color = c.ink)
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ProviderConfig.Kind.withApiKey.forEach { k -> SelectChip(ModelsCopy.kindLabel(k), f.kind == k, { setKind(k) }, small = true) }
         }
     }
-    GroupCard {
-        if (f.isCustom) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(ModelSetupCopy.KIND, Modifier.padding(end = 12.dp), style = MikaType.Body, color = c.ink)
-                // 四种接口一行放不下时折到下一行
-                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ProviderConfig.Kind.withApiKey.forEach { k -> SelectChip(ModelsCopy.kindLabel(k), f.kind == k, { actions.setKind(k) }, small = true) }
-                }
+}
+
+/** Cloudflare 的 Account ID:地址里要带它,所以填它代替填地址。 */
+@Composable
+internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
+    val c = MikaTheme.colors
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 4.dp)) {
+        Text(stringResource(R.string.model_setup_account_id), style = MikaType.Body, color = c.ink, modifier = Modifier.padding(bottom = 6.dp))
+        Box(Modifier.fillMaxWidth().background(c.fill, MikaShapes.Button).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            if (f.accountId.isEmpty()) {
+                Text(stringResource(R.string.model_setup_account_id_placeholder), style = MikaType.Body, color = c.ink3)
             }
-        }
-        if (f.isCloudflare) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 10.dp, bottom = 4.dp)
-            ) {
-                Text(
-                    stringResource(R.string.model_setup_account_id),
-                    style = MikaType.Body, color = c.ink,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(c.fill, MikaShapes.Button)
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
-                ) {
-                    if (f.accountId.isEmpty()) {
-                        Text(
-                            stringResource(R.string.model_setup_account_id_placeholder),
-                            style = MikaType.Body, color = c.ink3,
-                        )
-                    }
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = f.accountId,
-                        onValueChange = actions.setAccountId,
-                        modifier = Modifier.fillMaxWidth().testTag("setup-account-id"),
-                        singleLine = true,
-                        textStyle = MikaType.Body.copy(
-                            color = c.ink,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        ),
-                        cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent),
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                            keyboardType = KeyboardType.Ascii,
-                            autoCorrectEnabled = false,
-                        ),
-                    )
-                }
-            }
-        } else if (f.urlEditable) {
-            InputRow(
-                ModelSetupCopy.BASE_URL, f.baseUrl, actions.setBaseUrl, "https://…", first = !f.isCustom,
-                keyboard = KeyboardType.Uri, modifier = Modifier.testTag("setup-base-url"),
-            )
-        }
-        if (f.isCustom) {
-            // 可不填:提示里直接写出不填时用的名字(地址的主机名)
-            InputRow(
-                ModelSetupCopy.NAME, f.name, actions.setName,
-                if (f.urlProblem == null) f.defaultName else ModelSetupCopy.NAME_HINT,
-                modifier = Modifier.testTag("setup-name"),
-            )
-        } else {
-            InputRow(
-                stringResource(R.string.provider_nickname_label),
-                f.nickname,
-                actions.setNickname,
-                stringResource(R.string.provider_nickname_hint),
-                first = !f.urlEditable && !f.isCloudflare,
-                modifier = Modifier.testTag("setup-nickname"),
-            )
-        }
-        ApiKeyField(f, actions.setApiKey, topHairline = !f.urlEditable)
-        if (f.showModel) {
-            InputRow(
-                ModelSetupCopy.MODEL_NAME, f.model, actions.setModel, ModelSetupCopy.modelExample(f.exampleKind),
-                keyboard = KeyboardType.Uri, modifier = Modifier.testTag("setup-model"),
+            androidx.compose.foundation.text.BasicTextField(
+                value = f.accountId,
+                onValueChange = setAccountId,
+                modifier = Modifier.fillMaxWidth().testTag("setup-account-id"),
+                singleLine = true,
+                textStyle = MikaType.Body.copy(color = c.ink, fontFamily = FontFamily.Monospace),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
             )
         }
     }
-    // 列表里没有要的模型、或这家不提供列表时,随时可以自己填(没列出模型时那一栏已经在了)
-    if (!f.noList) {
-        Text(
-            if (f.manual) ModelSetupCopy.MANUAL_OFF else ModelSetupCopy.MANUAL_ON,
-            Modifier.padding(start = 16.dp, top = 8.dp).clickable { actions.setManual(!f.manual) }.padding(vertical = 4.dp).testTag("setup-manual-model"),
-            style = MikaType.Caption, color = c.ink,
-        )
-    }
-    if (f.manual && !f.noList) {
-        FooterNote(tr(R.string.model_manual_catalog_note), Modifier.testTag("setup-manual-note"))
-    }
-    f.urlProblem?.takeIf { f.urlEditable && f.baseUrl.isNotBlank() }?.let { FooterNote(it, color = c.bad) }
-    f.suggestedPreset?.let { preset -> PresetSuggestion(f, preset.label) { actions.selectPreset(preset.label) } }
-    if (f.noList) {
-        FooterNote(tr(R.string.model_no_catalog_note), Modifier.testTag("setup-no-list"))
-    }
-    if (f.isSelfHosted) FooterNote(ModelSetupCopy.SELF_HOSTED_NOTE, Modifier.testTag("setup-self-hosted"))
-    f.unencryptedWarning?.let { FooterNote(it, Modifier.testTag("setup-url-unencrypted"), color = c.warn) }
-    MikaButton(
-        if (f.test == ListState.Running) ModelSetupCopy.TESTING else ModelSetupCopy.TEST_AND_SAVE,
-        actions.testAndSave, Modifier.fillMaxWidth().padding(top = 2.dp).testTag("setup-test"),
-        kind = ButtonKind.Secondary, size = ButtonSize.Medium, enabled = f.canTest,
-    )
-    (f.test as? ListState.Failed)?.let { failed ->
-        Text(
-            ModelSetupCopy.failed(failed.message), Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).testTag("setup-test-failed"),
-            style = MikaType.Caption, color = c.bad,
-        )
-    }
-    // 试不成又想先存下的:做成按钮,不要藏成一行小字——它是个真实的动作,不是说明
-    MikaButton(
-        ModelSetupCopy.SAVE_UNTESTED, { confirmUntested = true },
-        Modifier.fillMaxWidth().padding(top = 6.dp).testTag("setup-save-untested"),
-        kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = f.canSaveUntested,
-    )
-    if (confirmUntested) MikaDialog(
-        onDismissRequest = { confirmUntested = false },
-        title = { Text(ModelSetupCopy.SAVE_UNTESTED_TITLE) },
-        text = { Text(ModelSetupCopy.SAVE_UNTESTED_BODY) },
-        confirmButton = {
-            TextButton({
-                confirmUntested = false
-                actions.saveUntested()
-            }) { Text(ModelSetupCopy.SAVE_UNTESTED_CONFIRM) }
-        },
-        dismissButton = {
-            TextButton({ confirmUntested = false }) { Text(stringResource(R.string.cancel)) }
-        },
-    )
-    FooterNote(tr(R.string.model_test_catalog_note), Modifier.padding(top = 6.dp))
 }
 
 /** API Key 一栏:多行大框(多把 Key 换行或逗号分开),显示 / 隐藏,下面是识别结果;[keySite] 时再给这家申请 Key 的链接。 */
@@ -336,7 +208,7 @@ internal fun ApiKeyNoticeNote(notice: ApiKeyText.Notice, tag: String = "setup-ke
 
 /** 自定义填的是某家的官方地址:建议改用那家的预设(不拦着),接口类型对不上时一并说;点一下就换过去,Key 留着。 */
 @Composable
-private fun PresetSuggestion(f: AddForm, label: String, onUse: () -> Unit) {
+internal fun PresetSuggestion(f: AddForm, label: String, onUse: () -> Unit) {
     val c = MikaTheme.colors
     FooterNote(ModelSetupCopy.presetSuggestion(f), Modifier.padding(top = 2.dp).testTag("setup-preset-hint"), color = c.warn)
     Text(

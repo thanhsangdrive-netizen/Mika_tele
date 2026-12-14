@@ -206,10 +206,6 @@
     <string name="mcp_custom_timeout">مهلت اتصال (ثانیه)</string>
     <string name="mcp_custom_preview">طول پیش‌نمایش نتیجه</string>
     <string name="mcp_custom_budget">بودجه هزینه هر کار</string>
-    <string name="settings_token_budget_apply">استفاده</string>
-    <string name="settings_token_budget_custom">سقف توکن دلخواه</string>
-    <string name="settings_token_budget_invalid">یک عدد صحیح از %1$s تا %2$s وارد کنید.</string>
-    <string name="settings_token_budget_unlimited">بدون محدودیت</string>
     <string name="settings_path_sidebar">نوار کناری</string>
     <string name="settings_extensions">افزونه‌ها</string>
     <string name="settings_advanced_other">سایر</string>

@@ -210,31 +210,7 @@ internal fun VoiceOptionList(
                         when (probe) {
                             VoiceProbeUi.Idle -> if (choice.verified) Text(stringResource(R.string.voice_catalog_verified), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ok)
                             VoiceProbeUi.Running -> Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ink3)
-                            is VoiceProbeUi.Listening -> if (probe.converting) {
-                                Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ink3)
-                            } else {
-                                Row(
-                                    Modifier
-                                        .padding(top = 6.dp)
-                                        .background(c.fill, MikaShapes.Button)
-                                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        VoiceWave(probe.level, flat = false, reduceMotion = MikaTheme.reduceMotion, color = c.accent)
-                                        Text(probe.transcript.ifBlank { stringResource(R.string.voice_catalog_listening) }, style = MikaType.Hint, color = c.ink2)
-                                    }
-                                    if (probe.canFinish) {
-                                        MikaButton(
-                                            stringResource(R.string.voice_result_done),
-                                            onClick = { viewModel.finishStt(choice.ref) },
-                                            kind = ButtonKind.Primary,
-                                            size = ButtonSize.Small,
-                                        )
-                                    }
-                                }
-                            }
+                            is VoiceProbeUi.Listening -> SttListeningPanel(probe) { viewModel.finishStt(choice.ref) }
                             VoiceProbeUi.Playing -> Text(stringResource(R.string.voice_playing), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ink2)
                             is VoiceProbeUi.Failed -> Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.bad)
                             VoiceProbeUi.Verified -> {
@@ -255,6 +231,32 @@ internal fun VoiceOptionList(
                     )
                 },
             )
+        }
+    }
+}
+
+/** 说一句试试时:正在听的波形和听到的字,说完再出字的模型带「完成」;转写中只写一句「正在试…」。 */
+@Composable
+internal fun SttListeningPanel(probe: VoiceProbeUi.Listening, onFinish: () -> Unit) {
+    val c = MikaTheme.colors
+    if (probe.converting) {
+        Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ink3)
+        return
+    }
+    Row(
+        Modifier
+            .padding(top = 6.dp)
+            .background(c.fill, MikaShapes.Button)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            VoiceWave(probe.level, flat = false, reduceMotion = MikaTheme.reduceMotion, color = c.accent)
+            Text(probe.transcript.ifBlank { stringResource(R.string.voice_catalog_listening) }, style = MikaType.Hint, color = c.ink2)
+        }
+        if (probe.canFinish) {
+            MikaButton(stringResource(R.string.voice_result_done), onClick = onFinish, kind = ButtonKind.Primary, size = ButtonSize.Small)
         }
     }
 }

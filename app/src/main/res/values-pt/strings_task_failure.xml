@@ -19,7 +19,6 @@
     <string name="task_fail_illegal_header">A chave de API contém caracteres inválidos. Em Configurações › Modelo, cole apenas a chave, sem notas, quebras de linha ou emojis.</string>
     <string name="task_fail_quota">A cota da conta do modelo acabou. Verifique o saldo ou o plano da sua conta no provedor.</string>
     <string name="task_fail_task_budget">O orçamento de %1$d tokens desta tarefa foi atingido; a tarefa não foi concluída.</string>
-    <string name="task_fail_daily_budget">O provedor “%1$s” atingiu hoje o orçamento de %2$d tokens; a tarefa não foi concluída. Ele é restaurado automaticamente quando a data local muda.</string>
     <string name="task_fail_proactive_budget">Os recursos proativos atingiram o orçamento de hoje. Ele é restaurado automaticamente quando a data local muda.</string>
     <string name="task_fail_check_generic">Verifique o nome do modelo e a Base URL em Configurações › Modelo.</string>
     <string name="task_fail_check_named">Em Configurações › Modelo, verifique o nome do modelo (use o ID completo; no Gemini é algo como gemini-flash-latest) ou mude para a predefinição correspondente.</string>

@@ -14,7 +14,6 @@
     <string name="vendor_search_hint">ابحث عن مزوّد</string>
     <string name="vendor_added">مُضاف</string>
     <string name="vendor_separate">%1$s يحتاج إعدادًا منفصلًا</string>
-    <string name="vendor_other_ways">طرق أخرى</string>
     <string name="vendor_signin">تسجيل الدخول بحساب</string>
     <string name="vendor_signin_sub">لا حاجة لمفتاح API</string>
     <string name="vendor_local">نماذج محلية</string>
@@ -22,7 +21,6 @@
     <string name="vendor_custom_sub">وسيط أو خادم خاص: أدخل العنوان والمفتاح</string>
     <string name="vendor_none">لا نتائج</string>
     <string name="vendor_unconnected">يستطيع، غير مُضاف</string>
-    <string name="vendor_more">مزوّدون آخرون يستطيعون ذلك</string>
     <string name="vendor_custom_url">عنوان مخصص</string>
     <string name="vendor_custom_url_hint">وسيط أو وكيل: اكتب العنوان بنفسك</string>
     <string name="vendor_test_reads_all">يقرأ كل النماذج التي يمكن لهذا المفتاح استخدامها</string>
@@ -35,4 +33,6 @@
     <string name="vendor_saved_main">النموذج الرئيسي: %1$s</string>
     <string name="vendor_group_chat">دردشة · %1$d</string>
     <string name="vendor_group_other">استخدامات أخرى · %1$d</string>
+    <string name="vendor_empty">لا يوجد مزوّدون بعد</string>
+    <string name="vendor_signin_note">استخدم اشتراكًا أو رصيدًا تدفع له بالفعل. لا حاجة إلى مفتاح API.</string>
 </resources>

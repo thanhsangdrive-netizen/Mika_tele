@@ -106,10 +106,10 @@ class AgentLoopLightTest {
         assertTrue((sink.list.filterIsInstance<RunEvent.ToolResult>().first { it.tool == "phone_tap" }).resultJson.contains("confirmation_required"))
     }
 
-    @Test fun permanentLightErrorsTurnRoutingOffIncludingTheDailyBudget() = runTest {
+    @Test fun permanentLightErrorsTurnRoutingOff() = runTest {
         for (error in listOf(
             com.wangzan101.mika.core.model.ModelError.Auth(),
-            com.wangzan101.mika.core.model.ModelError.DailyBudgetExceeded("轻量服务商", 10_000, 10_000),
+            com.wangzan101.mika.core.model.ModelError.QuotaExceeded(),
         )) {
             val main = Named("main", FakeModel(*Array(6) { tools(call("phone_observe")) }, finish()))
             val light = Named("light", FakeModel(error))

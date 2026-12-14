@@ -55,40 +55,47 @@ internal class VendorFormActions(
 )
 
 /**
- * 从服务商目录点一家进来的填 Key 页:最上面是这家的几个地址(预设)加「自定义地址」,下面一句说这个地址的 Key 能用来做什么;
- * 一张卡片里是接口地址 → API Key → 账号备注;然后「测试并保存」。存好后同一页换成结果:拿到哪些模型、主模型设成谁。
+ * 填 Key 页,添加服务商都走这一页。从目录点一家进来时 [presets] 是这家的几个地址(预设),再加「自定义地址」;
+ * 本地模型是 Ollama、LM Studio 两个,自定义接口、Cloudflare 各一个(只有一个时不显示胶囊)。
+ * 下面一句说这个地址的 Key 能用来做什么;一张卡片里是接口地址(自定义时先选接口类型,Cloudflare 填 Account ID)→ API Key → 账号备注;
+ * 然后「测试并保存」。存好后同一页换成结果:拿到哪些模型、主模型设成谁。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, vendor: Vendor, more: VendorFormActions) {
+internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets: List<String>, vendor: Vendor?, more: VendorFormActions) {
     ui.saved?.let { saved -> return VendorSaved(ui, saved, more.done) }
     val c = MikaTheme.colors
     val f = ui.form
     var confirmUntested by remember { mutableStateOf(false) }
-    FlowRow(
+    // 地址固定的服务商才给「自定义地址」(中转、代理);本地、自定义、Cloudflare 本来就自己填
+    val customUrlChip = vendor != null && presets.none { AddForm.presetFor(it).let { p -> p.selfHosted || p.urlEditable } }
+    if (presets.size > 1 || customUrlChip) FlowRow(
         Modifier.fillMaxWidth().padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        vendor.presets.forEach { label ->
+        presets.forEach { label ->
             SelectChip(label, f.preset == label && !f.customUrl, { actions.selectPreset(label) }, Modifier.testTag("preset-$label"))
         }
-        SelectChip(stringResource(R.string.vendor_custom_url), f.customUrl, more.useCustomUrl, Modifier.testTag("preset-custom-url"))
+        if (customUrlChip) SelectChip(stringResource(R.string.vendor_custom_url), f.customUrl, more.useCustomUrl, Modifier.testTag("preset-custom-url"))
     }
     // 这个地址的 Key 能用来做什么:第一个是这家的正式地址,能做的都算;后面的是套餐地址,只能聊天
     val hint = when {
         f.customUrl -> stringResource(R.string.vendor_custom_url_hint)
+        f.isCustom -> stringResource(R.string.vendor_custom_sub)
+        vendor == null || f.isSelfHosted -> null
         f.preset == vendor.presets.first() -> abilityLine(vendor.abilities.filter(vendor::sharesKey))
         else -> abilityLine(listOf(Ability.Chat))
     }
-    Text(hint, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).testTag("vendor-hint"), style = MikaType.Caption, color = c.ink2)
+    hint?.let { Text(it, Modifier.padding(start = 16.dp, end = 16.dp, top = if (presets.size > 1 || customUrlChip) 0.dp else 4.dp, bottom = 10.dp).testTag("vendor-hint"), style = MikaType.Caption, color = c.ink2) }
     GroupCard {
-        if (f.urlEditable) {
-            InputRow(
-                ModelSetupCopy.BASE_URL, f.baseUrl, actions.setBaseUrl, "https://…", first = true,
+        if (f.isCustom) KindRow(f, actions.setKind)
+        when {
+            f.isCloudflare -> AccountIdField(f, actions.setAccountId)
+            f.urlEditable -> InputRow(
+                ModelSetupCopy.BASE_URL, f.baseUrl, actions.setBaseUrl, "https://…", first = !f.isCustom,
                 keyboard = KeyboardType.Uri, modifier = Modifier.testTag("setup-base-url"),
             )
-        } else {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            else -> Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Text(ModelSetupCopy.BASE_URL, style = MikaType.Body, color = c.ink)
                 Text(
                     f.baseUrl, Modifier.padding(top = 4.dp).testTag("vendor-base-url"),
@@ -97,10 +104,19 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, vendor:
             }
         }
         ApiKeyField(f, actions.setApiKey, topHairline = true, keySite = false)
-        InputRow(
-            stringResource(R.string.provider_nickname_label), f.nickname, actions.setNickname,
-            stringResource(R.string.provider_nickname_hint), modifier = Modifier.testTag("setup-nickname"),
-        )
+        if (f.isCustom) {
+            // 可不填:提示里直接写出不填时用的名字(地址的主机名)
+            InputRow(
+                ModelSetupCopy.NAME, f.name, actions.setName,
+                if (f.urlProblem == null) f.defaultName else ModelSetupCopy.NAME_HINT,
+                modifier = Modifier.testTag("setup-name"),
+            )
+        } else {
+            InputRow(
+                stringResource(R.string.provider_nickname_label), f.nickname, actions.setNickname,
+                stringResource(R.string.provider_nickname_hint), modifier = Modifier.testTag("setup-nickname"),
+            )
+        }
         if (f.showModel) {
             InputRow(
                 ModelSetupCopy.MODEL_NAME, f.model, actions.setModel, ModelSetupCopy.modelExample(f.exampleKind),
@@ -109,7 +125,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, vendor:
         }
     }
     val context = LocalContext.current
-    (vendor.keyUrl ?: ProviderKeySites.forBaseUrl(AddForm.presetFor(f.preset).baseUrl))?.let { url ->
+    (vendor?.keyUrl ?: ProviderKeySites.forBaseUrl(if (f.urlEditable) f.baseUrl else AddForm.presetFor(f.preset).baseUrl))?.let { url ->
         Text(
             ModelSetupCopy.KEY_WEBSITE + " ↗",
             Modifier.padding(start = 16.dp, top = 2.dp, bottom = 12.dp).clickable { openInBrowser(context, url) }.testTag("setup-key-website"),
@@ -117,8 +133,11 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, vendor:
         )
     }
     f.urlProblem?.takeIf { f.urlEditable && f.baseUrl.isNotBlank() }?.let { FooterNote(it, color = c.bad) }
+    f.suggestedPreset?.let { preset -> PresetSuggestion(f, preset.label) { actions.selectPreset(preset.label) } }
+    if (f.isSelfHosted) FooterNote(ModelSetupCopy.SELF_HOSTED_NOTE, Modifier.testTag("setup-self-hosted"))
     f.unencryptedWarning?.let { FooterNote(it, Modifier.testTag("setup-url-unencrypted"), color = c.warn) }
     if (f.noList) FooterNote(stringResource(R.string.model_no_catalog_note), Modifier.testTag("setup-no-list"))
+    if (f.manual && !f.noList) FooterNote(stringResource(R.string.model_manual_catalog_note), Modifier.testTag("setup-manual-note"))
     val running = f.test == ListState.Running
     MikaButton(
         if (running) ModelSetupCopy.TESTING else ModelSetupCopy.TEST_AND_SAVE,

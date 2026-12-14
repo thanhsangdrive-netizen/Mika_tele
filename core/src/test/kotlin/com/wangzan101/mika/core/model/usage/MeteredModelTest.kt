@@ -159,15 +159,15 @@ class MeteredModelTest {
         assertEquals(5L, tally.totalTokens())
     }
 
-    @Test fun dailyBudgetGuardRunsBeforeTheDelegateAndLedger() = runTest {
+    @Test fun beforeCallGuardRunsBeforeTheDelegateAndLedger() = runTest {
         var calls = 0
         val model = Plain { calls++; reply(Usage(1, 1)) }.metered(source, sink) {
-            throw ModelError.DailyBudgetExceeded("服务商甲", 10_000, 10_000)
+            throw ModelError.ProactiveBudgetExceeded(10_000, 10_000)
         }
         try {
             model.complete("s", user, emptyList())
-            fail("每日预算应在请求前拒绝")
-        } catch (_: ModelError.DailyBudgetExceeded) {}
+            fail("预算应在请求前拒绝")
+        } catch (_: ModelError.ProactiveBudgetExceeded) {}
         assertEquals(0, calls)
         assertTrue(recorded.isEmpty())
         assertTrue(attempts.isEmpty())

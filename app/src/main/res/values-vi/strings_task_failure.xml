@@ -19,7 +19,6 @@
     <string name="task_fail_illegal_header">Khóa API chứa ký tự không dùng được. Trong Cài đặt › Mô hình, chỉ dán chính khóa, không kèm ghi chú, xuống dòng hay emoji.</string>
     <string name="task_fail_quota">Hạn mức tài khoản mô hình đã hết. Hãy kiểm tra số dư hoặc gói của tài khoản nhà cung cấp.</string>
     <string name="task_fail_task_budget">Đã đạt ngân sách %1$d token của tác vụ này; tác vụ chưa hoàn thành.</string>
-    <string name="task_fail_daily_budget">Nhà cung cấp “%1$s” đã đạt ngân sách hôm nay là %2$d token; tác vụ chưa hoàn thành. Sẽ tự khôi phục khi ngày địa phương thay đổi.</string>
     <string name="task_fail_proactive_budget">Các tính năng chủ động đã đạt ngân sách hôm nay. Sẽ tự khôi phục khi ngày địa phương thay đổi.</string>
     <string name="task_fail_check_generic">Hãy kiểm tra tên mô hình và Base URL trong Cài đặt › Mô hình.</string>
     <string name="task_fail_check_named">Trong Cài đặt › Mô hình, hãy kiểm tra tên mô hình (dùng ID đầy đủ; với Gemini có dạng gemini-flash-latest) hoặc chuyển sang cấu hình sẵn tương ứng.</string>

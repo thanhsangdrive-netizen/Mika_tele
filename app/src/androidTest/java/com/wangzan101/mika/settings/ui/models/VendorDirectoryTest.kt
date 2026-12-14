@@ -13,6 +13,7 @@ import com.wangzan101.mika.settings.Ability
 import com.wangzan101.mika.settings.Vendors
 import com.wangzan101.mika.ui.theme.MikaTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,13 +48,31 @@ class VendorDirectoryTest {
         assertEquals(listOf("openai"), picked)
     }
 
-    @Test fun allFilterEndsWithOtherWays() {
+    @Test fun otherWaysSitAboveTheVendors() {
         val picked = mutableListOf<String>()
         show(VendorFilter.All, picked)
         compose.onNodeWithTag("vendor-signin").performScrollTo().performClick()
         compose.onNodeWithTag("vendor-local").performScrollTo().performClick()
         compose.onNodeWithTag("vendor-custom").performScrollTo().performClick()
         assertEquals(listOf("signin", "local", "custom"), picked)
+    }
+
+    /** 「其他接法」在服务商列表上面，一进来不用滑就能点到。 */
+    @Test fun otherWaysAreAboveTheFirstVendor() {
+        show(VendorFilter.All, mutableListOf())
+        val way = compose.onNodeWithTag("vendor-custom").fetchSemanticsNode().boundsInRoot.top
+        val first = compose.onNodeWithTag("vendor-deepseek").fetchSemanticsNode().boundsInRoot.top
+        assertTrue(way < first)
+    }
+
+    /** 筛「出图」只留自定义接口（OpenAI 兼容的中转也能出图）。 */
+    @Test fun imageFilterKeepsOnlyCustom() {
+        val picked = mutableListOf<String>()
+        show(VendorFilter.Image, picked)
+        compose.onNodeWithTag("vendor-signin").assertDoesNotExist()
+        compose.onNodeWithTag("vendor-local").assertDoesNotExist()
+        compose.onNodeWithTag("vendor-custom").performClick()
+        assertEquals(listOf("custom"), picked)
     }
 
     /** 按「搜索」筛:只列搜索服务,账号登录这些「其他接法」不出现。 */

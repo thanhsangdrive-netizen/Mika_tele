@@ -72,7 +72,6 @@ class TaskModelSnapshotTest {
         val frozenFallbacks = snapshot.mainFallbacks
         assertEquals("selected", frozenMain!!.name)
         assertEquals(listOf("backup"), frozenFallbacks.map { it.name })
-        assertEquals(listOf(selected.id, backup.id), snapshot.mainProviderIds)
         assertEquals(selected.id, snapshot.retestProvider?.id)
         assertFalse(snapshot.routeLightSeparately)
 
@@ -80,7 +79,6 @@ class TaskModelSnapshotTest {
         assertSame(frozenMain, snapshot.main)
         assertSame(frozenFallbacks, snapshot.mainFallbacks)
         assertEquals(selected.id, snapshot.retestProvider?.id)
-        assertEquals(listOf(selected.id, backup.id), snapshot.mainProviderIds)
 
         val next = TaskModelSnapshot.capture(s, ModelSession.of("chat"), choice)
         assertEquals("global", next.main!!.name)

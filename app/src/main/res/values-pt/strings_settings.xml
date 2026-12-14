@@ -195,10 +195,6 @@
     <string name="mcp_custom_timeout">Tempo limite de conexão (segundos)</string>
     <string name="mcp_custom_preview">Comprimento da prévia do resultado</string>
     <string name="mcp_custom_budget">Orçamento de custo por tarefa</string>
-    <string name="settings_token_budget_unlimited">Sem limite</string>
-    <string name="settings_token_budget_custom">Orçamento de tokens personalizado</string>
-    <string name="settings_token_budget_apply">Usar</string>
-    <string name="settings_token_budget_invalid">Digite um número inteiro de %1$s a %2$s.</string>
     <string name="settings_path_sidebar">Barra lateral</string>
     <string name="settings_extensions">Extensões</string>
     <string name="settings_advanced_other">Outros</string>

@@ -91,9 +91,8 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         }
     } else null
 
-    // 主模型及备援服务商都来自开局那一份快照；运行中改设置只影响下一次任务。
+    // 主模型的备援来自开局那一份快照；运行中改设置只影响下一次任务。
     val chainModels = m.mainFallbacks
-    val chainProviderIds = m.mainProviderIds
     val agent = AgentLoop(
         model, tools,
         basePrompt,
@@ -127,7 +126,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         selfPackage = service.packageName,
         flags = speed,
         // 只在 lightSteps 打开、轻量模型能调工具且与主模型不是同一份配置或同一个模型组时生效
-        modelFallbacks = chainModels, modelChainProviderIds = chainProviderIds,
+        modelFallbacks = chainModels,
         router = routedLight?.let { ModelRouter(model, it, fallbacks = lightFallbacks) },
         // 规划任务阶段用轻量模型(阶段只给手机上的 UI 任务),没配用主模型
         stagePlanner = light,
