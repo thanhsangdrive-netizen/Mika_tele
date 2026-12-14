@@ -23,7 +23,6 @@
     <string name="recommendations_add">Añadir tarea</string>
     <string name="recommendations_edit">Editar tarea</string>
     <string name="recommendations_empty">No hay tareas recomendadas</string>
-    <string name="recommendations_empty_sub">Las tareas añadidas aparecen en un chat nuevo</string>
     <string name="recommendations_title_label">Título</string>
     <string name="recommendations_prompt_label">Prompt</string>
     <string name="recommendations_delete">Eliminar</string>
@@ -37,7 +36,7 @@
     <string name="recommendations_unreadable">No se pudieron leer las tareas guardadas, así que aún no se pueden cambiar.</string>
     <string name="recommendations_reset">Borrar y empezar de nuevo</string>
     <string name="recommendations_reset_body">El archivo ilegible se reemplazará por una lista vacía.</string>
-    <string name="recommendations_footer">En un chat nuevo, toca una tarea para poner su prompt en el campo de texto. No se envía automáticamente.</string>
+    <string name="recommendations_footer">Toca una tarea para abrir un chat nuevo con ella en el cuadro de texto; la envías cuando quieras. Para cambiar, borrar u ordenar, toca Editar.</string>
     <string name="share_draft_replace_body">El contenido compartido reemplazará el borrador actual.</string>
     <string name="chat_working_on">Trabajando en %1$s</string>
     <string name="chat_working">Trabajando</string>
@@ -283,7 +282,6 @@
     <string name="chat_usage_view_details">Ver uso de tokens</string>
     <string name="chat_task_cost_estimate">Aprox. %1$s</string>
     <string name="chat_task_cost_partial">%1$s (parcial)</string>
-    <string name="chat_task_cost_unavailable">Coste no disponible</string>
     <string name="follow_up_steer">Guiar</string>
     <string name="follow_up_queue">En cola</string>
     <string name="follow_up_queue_hint">Empieza cuando termine la tarea actual</string>
@@ -315,7 +313,8 @@
     <string name="chat_example_schedule">Cada mañana a las 8, recuérdame consultar el tiempo.</string>
     <string name="chat_empty_value">Dilo una vez y Mika lo resuelve</string>
     <string name="saved_task_save">Guardar como tarea</string>
-    <string name="task_field_add">Añadir campo</string>
+    <string name="task_field_add">Hueco para rellenar cada vez</string>
+    <string name="task_field_hint">Por ejemplo «ciudad»: cada vez que uses esta tarea, primero te pregunta qué poner.</string>
     <string name="task_field_name">Nombre del campo</string>
     <string name="task_field_name_invalid">Usa entre 1 y 40 caracteres, sin llaves ni saltos de línea.</string>
     <string name="task_field_insert">Insertar</string>
@@ -329,9 +328,6 @@
     <string name="plus_skills_empty">Aún no hay habilidades personales. Las que Mika aprenda de tareas completadas aparecerán aquí.</string>
     <string name="plus_clipboard_empty">No hay texto que pegar del portapapeles</string>
     <string name="plus_skill_directive">Usar la habilidad «%1$s»: </string>
-    <string name="plus_reuse">Guardados</string>
-    <string name="plus_reuse_hint">Frases · listas · flujos</string>
-    <string name="plus_reuse_phrases">Frases guardadas</string>
     <string name="drawer_calls">Llamadas IA</string>
     <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
     <string name="chat_idea_maps">Llévame a la cafetería más cercana</string>
@@ -363,8 +359,8 @@
     <string name="chat_edited_resend">Reenviar</string>
     <string name="chat_resend_edited_title">Reenviar mensaje editado</string>
     <string name="chat_hide_edits">Ocultar ediciones</string>
-    <string name="recommendations_home_group">Inicio de chat nuevo</string>
     <string name="recommendations_edit_list">Editar</string>
     <string name="drawer_nav_drag_hint">Mantén pulsado para ordenar</string>
     <string name="drawer_update">Actualizar</string>
+    <string name="plus_no_attach">Este teléfono no puede enviar fotos ni archivos: el entorno de ejecución que Mika usa para archivos solo funciona en teléfonos ARM de 64 bits.</string>
 </resources>

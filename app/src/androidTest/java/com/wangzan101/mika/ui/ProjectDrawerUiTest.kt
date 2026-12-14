@@ -144,6 +144,9 @@ class ProjectDrawerUiTest {
 
         compose.onNodeWithContentDescription("菜单").performClick()
         compose.onNode(hasTestTag("project-header") and hasText("Mika 研发")).assertExists()
+        // 有了项目,「更多」里不再有新建项目,入口是「项目」标题旁的「+」
+        compose.onNodeWithTag("drawer-new-project").assertDoesNotExist()
+        compose.onNodeWithTag("drawer-projects-new").assertExists()
         compose.onNode(hasTestTag("project-new-chat") and hasAnyAncestor(hasTestTag("drawer"))).performClick()
         compose.waitForIdle()
 

@@ -9,7 +9,7 @@ Mika doesn't come with a model; it uses a model provider you choose. Enter an AP
 Open "Models" (模型) in Settings (the app also walks you through this on first launch). Presets for many common providers are built in; the list is under "Supported model providers" in the [README](../README.md). For any other provider pick Custom (自定义), which takes any OpenAI-compatible, Anthropic, Gemini or OpenAI Responses endpoint.
 
 1. Add a provider: pick a preset, or pick Custom and enter the endpoint URL; enter your API key. For servers you run yourself, such as Ollama or LM Studio, the address is prefilled with the default port; change it to that machine’s address, and the key is optional.
-2. Tap “Test and save” to fetch and save the provider’s model list. If there’s no main model yet (initial setup or your first provider), Mika also asks the recommended model (or the model name you typed) to call a test tool once and makes it the main model only if that works; if it fails, the provider is still saved, the reason is shown and you get a “Choose main model” link. If the provider has no catalog, enter the model ID from its documentation and choose “Don’t test, save anyway”. Whenever you later choose a main model, Mika first asks exactly that model to call a test tool and switches only if it works; otherwise the previous main model stays. Only the current main model is not tested again; switching a speech-only model back to main tests it again. Picking a vision, light or fallback model from the list makes no test call. Any model name you type yourself (for any role or fallback slot, including under “Use as” in provider details) is test-called once before it takes effect; a vision model passes with a plain reply. A main-model fallback picked from a provider saved without testing is test-called too. Choosing a model group as the main model, and the main model set automatically after an account sign-in, are not test-called.
+2. Tap “Test and save” to fetch and save the provider’s model list. If there’s no main model yet (initial setup or your first provider), Mika also asks the recommended model (or the model name you typed) to call a test tool once and makes it the main model only if that works; if it fails, the provider is still saved, the reason is shown and you get a “Choose main model” link. If the provider has no model list (or it comes back empty), Mika uses its built-in model list for that provider; if there is none for it either, enter the model ID from its documentation. When you open a provider from the provider directory, its addresses (for example “智谱 / 智谱 Coding Plan”) and “Custom URL” sit at the top, and one card holds the Base URL, API key and account note; while testing it shows how many models it read and which one it is trying as the main model, and once saved the same page lists every model it got (chat models and other uses apart); tap “Done” to return to the provider list. “Don’t test, save anyway” only appears after a test fails. Whenever you later choose a main model, Mika first asks exactly that model to call a test tool and switches only if it works; otherwise the previous main model stays. Only the current main model is not tested again; switching a speech-only model back to main tests it again. Picking a vision, light or fallback model from the list makes no test call. Any model name you type yourself (for any role or fallback slot, including under “Use as” in provider details) is test-called once before it takes effect; a vision model passes with a plain reply. A main-model fallback picked from a provider saved without testing is test-called too. Choosing a model group as the main model, and the main model set automatically after an account sign-in, are not test-called.
 3. The main model must support tool calling. Optional: a vision model (understands the UI and finds buttons in screenshots), a light model (anything cheap and fast; handles small jobs like judging task outcomes and extracting memories) and speech to text (see below).
 
 To configure speech synthesis, open the model in the provider details and turn on “Speech only (TTS)”. Models marked speech only appear only in Voice model settings and are no longer used for chat; if the model is in use as a main, vision, light or fallback model, Mika first asks you to confirm which roles will be cleared. In Voice model settings, select the provider, model and voice, then play a test line. To use the model for chat again, open it in provider details and choose a role under “Use as”, or turn off “Speech only”; if the voice model was using it, you’re told the voice model was cleared.
@@ -18,9 +18,31 @@ The first three roles: the **main model** (does the work; must support tool call
 
 Whether a model can see images: if the provider's model list says, Mika goes by that; if it doesn't (many relays and self-hosted services don't), the preset's initial value applies, and a custom provider is assumed not to see. Tap a model on the provider's page and the sheet has a "Can see images" switch: what you set wins, even over the list. When the main model can see, screenshots go straight to it instead of costing a separate vision call. Picking the main model itself as the vision model (or choosing "use main model") also counts as saying the main model can see; switching away undoes it.
 
+## Providers: add once, pick per use
+
+All providers live under Settings › Models › Providers: chat providers, voice accounts added on their own, and search services with a key. Each has one row saying what its key can do (chat, images, video, listen, speak, realtime, search). "This phone · free" (built-in recognition and read-aloud) sits at the top.
+
+"Add provider" opens a directory: search by name at the top, filter by what a provider can do (all, chat, images, video, voice, search); providers you already have are marked "Added". Tapping one that can chat opens its key form directly; voice-only providers go to the voice account page, search-only ones to web search, and video-only ones (Kling) to the video page. Sign-in, local models (Ollama, LM Studio) and custom endpoints are at the bottom. When part of a provider needs its own account (for example Volcengine voice needs an App ID and token from the Doubao speech console), the directory says so.
+
+Use pages such as images and video list only providers that can actually do that job. Whether a provider makes images or video comes from the built-in provider table, not from its API type (DeepSeek, which only chats, no longer shows up as an image service). With nothing selected, the page lists providers that can do it but aren't added yet; tap one to enter its key.
+
+| Provider | Images (suggested models) | Video |
+| --- | --- | --- |
+| Qwen · Alibaba Cloud Model Studio | Wan 2.7, Qwen-Image (wan2.7-image, qwen-image-2.0, …) | Wan text/image-to-video (wan2.7-t2v, wan2.7-i2v, …) |
+| Volcengine Ark | Seedream (doubao-seedream-5-5-261028) | Seedance |
+| Zhipu | glm-image, cogview-4, cogview-3-flash | CogVideoX (cogvideox-3, cogvideox-flash) |
+| SiliconFlow | Qwen-Image, Kolors, Qwen-Image-Edit | Wan (Wan-AI/Wan2.2-T2V-A14B, …; 720P) |
+| MiniMax | image-01 | Hailuo (MiniMax-Hailuo-2.3, …; 6 or 10 s) |
+| OpenAI | gpt-image-1 | Sora |
+| Google Gemini | gemini-2.5-flash-image | — |
+| xAI | grok-imagine-image-2.0 | — |
+| Kling | — | kling-4.0, kling-4.0-flash (on the video page, enter `https://api-singapore.klingai.com` and a Kling console API key) |
+
+Images and video use the same key as chat and only official addresses: plan endpoints (Model Studio Token Plan, Ark Coding / Agent Plan, Zhipu Coding Plan) are chat-only and don't appear there. Relays and self-hosted image services can still be added under "Add image service" on the image page.
+
 ## Check task cost
 
-When using the official DeepSeek API, turn on **Show task cost** under the Cost group of **Settings › Task running**. After a new task ends, the estimate appears in Chinese yuan next to the token count. Mika uses the official price table and the usage recorded for the task. It shows a range during possible weekday peak hours and marks estimates as partial when some requests cannot be priced. Check your DeepSeek bill for the final charge.
+When using the official DeepSeek API, open a finished task's details and look under "More details": the "Cost" row shows an estimate in Chinese yuan, with nothing to turn on. Other providers cannot be priced, so the row does not appear. Mika uses the official price table and the usage recorded for the task. It shows a range during possible weekday peak hours and marks estimates as partial when some requests cannot be priced. Check your DeepSeek bill for the final charge.
 
 ## Jev decision model (optional)
 
@@ -59,7 +81,7 @@ If the phone has no usable built-in recognition and you don't want to use a prov
 
 ## Voice services
 
-Models for voice input, reading replies aloud and voice calls are all managed under Settings › Models › Voice › Voice services. Enter a key once per service, and all its listen, speak and realtime models become available.
+Accounts for voice input, reading replies aloud and voice calls are added under Settings › Models › Providers (a voice account added on its own opens the voice services page). Enter a key once per service, and all its listen, speak and realtime models become available.
 
 - **This phone · free**: the phone's built-in speech recognition and system text-to-speech. Nothing to fill in.
 - **From chat accounts**: if a chat provider you already added under Models shares its key with a voice service, that service's voice models are listed here automatically, marked "Automatic", and use the chat account's key, so you don't enter it again. Services whose keys aren't shared are not listed: a Volcano Ark (text) key and a Doubao speech console key are different, and a Zhipu Coding Plan key does not include voice; an Alibaba Cloud Bailian Token Plan key only works for one-shot recognition.
@@ -125,10 +147,10 @@ When adding a provider choose "Custom" (自定义); the base URL may start with 
 
 If you need a proxy to reach a model service but don't want a system-wide VPN, enter an address in **Settings › Advanced › Network proxy**: `http://host:port` or `socks5://host:port` (`socks5h` works too; host names are resolved by the proxy). For a proxy that needs a login, write `http://user:password@host:port`. The address is stored encrypted on the phone; the screen only shows the scheme, host and port.
 
-- Goes through the proxy: model requests (chat, speech to text, connection tests), model lists, provider allowance checks, token exchange when you sign in with an account, in-app update downloads, the in-app browser, and commands in Files & computing environment (while network access is on there).
+- Goes through the proxy: model requests (chat, speech to text, connection tests), model lists, provider allowance checks, token exchange when you sign in with an account, in-app update downloads, the in-app browser, and commands in Runtime (while network access is on there).
 - Always direct: addresses on this phone or your LAN (localhost, 127.x, 10.x, 172.16–31.x, 192.168.x, 100.64–127.x, names ending in `.local` or `.lan`, and single-word machine names), so local models such as Ollama or LM Studio keep working.
 - If the proxy can't be reached or rejects the user name or password, Mika says so instead of blaming your key or model.
-- `https://` proxies (an encrypted connection to the proxy itself) are only used by commands in Files & computing environment; Mika's own connections stay direct. Use `http://` or `socks5://` to cover everything.
+- `https://` proxies (an encrypted connection to the proxy itself) are only used by commands in Runtime; Mika's own connections stay direct. Use `http://` or `socks5://` to cover everything.
 - The in-app browser uses the proxy only if the phone's WebView supports a per-app proxy, and it can't use a SOCKS proxy that needs a login. In those cases the settings row says the browser connects directly.
 
 ## Multiple API keys and rotation

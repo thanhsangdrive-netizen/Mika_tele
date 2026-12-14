@@ -92,7 +92,6 @@ class TaskService : Service() {
     /** 前台常驻通知属于哪个任务;收尾后留着,直到换成别的任务。 */
     @Volatile internal var foreground: TaskRun? = null
     internal val notifyLock = Any()
-    internal val workflowStarts = AtomicInteger()
     @Volatile internal var lastStartId = 0
 
     internal val clipLock get() = center.clipLock
@@ -189,39 +188,6 @@ class TaskService : Service() {
                     miniappFeed = intent.getStringExtra(EXTRA_MINIAPP_FEED),
                     channelPeer = triggerChannelPeer(intent))
             } finally { TriggerHandoffWake.release() }
-            ACTION_START_WORKFLOW -> {
-                workflowStarts.incrementAndGet()
-                keepForeground()
-                // 认领步骤到交给任务之间熄屏也不睡过去;步骤开跑后由任务自己那份接着撑
-                val cpu = cpuWake.lease().also { it.acquire() }
-                scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                    val workflows = (application as com.wangzan101.mika.MikaApp).workflows
-                    val attemptId = intent.getStringExtra(EXTRA_WORKFLOW_ATTEMPT).orEmpty()
-                    try {
-                        val dispatch = withContext(Dispatchers.IO) {
-                            workflows.store.claim(attemptId)?.also {
-                                ConversationStore.shared(this@TaskService).setTitle(it.conversationId, it.step.title)
-                            }
-                        }
-                        if (dispatch != null) {
-                            if (teachingBlocks()) withContext(Dispatchers.IO) { workflows.complete(attemptId, false, "", "start_failed") }
-                            else withContext(Dispatchers.Main) {
-                                begin(getString(R.string.workflow_step_prompt, dispatch.step.instruction, dispatch.input, dispatch.previous),
-                                    dispatch.conversationId, workflowAttemptId = dispatch.attemptId)
-                            }
-                        }
-                    } catch (e: CancellationException) {
-                        (application as com.wangzan101.mika.MikaApp).workflowInterrupted(attemptId)
-                        throw e
-                    } catch (e: Exception) {
-                        withContext(Dispatchers.IO) { workflows.complete(attemptId, false, "", "start_failed") }
-                    } finally {
-                        cpu.release()
-                        if (workflowStarts.decrementAndGet() == 0 && !taskState._busy.value && keeper.page.value == null) stopSelf(lastStartId)
-                    }
-                }
-                return START_NOT_STICKY
-            }
             ACTION_START_MCP -> intent.getStringExtra(EXTRA_MCP_ID)?.let { id ->
                 if ((application as com.wangzan101.mika.MikaApp).remoteTasks.claimStart(id)) {
                     begin(intent.getStringExtra(EXTRA_GOAL).orEmpty(), intent.getStringExtra(EXTRA_CONVERSATION),
@@ -265,7 +231,7 @@ class TaskService : Service() {
                 run?.confirm(choice, key)
             }
         }
-        if (workflowStarts.get() == 0 && !taskState._busy.value && keeper.page.value == null) stopSelf(startId)
+        if (!taskState._busy.value && keeper.page.value == null) stopSelf(startId)
         return START_NOT_STICKY
     }
 
@@ -298,7 +264,6 @@ class TaskService : Service() {
             // 还在排队、没开始的定时运行不标中断(见 RunStore.interruptUnfinished),下面 recoverAfterServiceStop 按排队重派或交代「未能启动」
             center.store.interruptUnfinished()
             val app = application as com.wangzan101.mika.MikaApp
-            center.runs().forEach { r -> r.workflowAttemptId?.let(app::workflowInterrupted) }
             center.runs().forEach { r -> r.mcpExternalId?.let { app.remoteTasks.ended(it, TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted), r.steers.value, r.runId.value, r.sharedFiles.value) } }
             (application as com.wangzan101.mika.MikaApp).runRecovery.settleInterrupted()
             taskState._state.value = TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted)
@@ -385,8 +350,6 @@ class TaskService : Service() {
         const val ACTION_ENQUEUE_FOLLOWUP = "com.wangzan101.mika.task.ENQUEUE_FOLLOWUP"
         const val ACTION_DRAIN_FOLLOWUPS = "com.wangzan101.mika.task.DRAIN_FOLLOWUPS"
         const val ACTION_START_TRIGGER = "com.wangzan101.mika.task.START_TRIGGER"
-        internal const val ACTION_START_WORKFLOW = "com.wangzan101.mika.task.START_WORKFLOW"
-        internal const val EXTRA_WORKFLOW_ATTEMPT = "workflow_attempt"
         const val ACTION_START_MCP = "com.wangzan101.mika.task.START_MCP"
         const val ACTION_START_CHANNEL = "com.wangzan101.mika.task.START_CHANNEL"
         const val ACTION_CANCEL_MCP = "com.wangzan101.mika.task.CANCEL_MCP"
@@ -478,11 +441,6 @@ class TaskService : Service() {
         /** 循环的状态里哪些可以由发布写出去。 */
         internal fun loopMayPublish(state: TaskState) = state.isActive()
 
-        /** Starts only the persisted, claimable workflow attempt named by this ID. */
-        fun startWorkflow(context: Context, attemptId: String) {
-            context.startForegroundService(Intent(context, TaskService::class.java).setAction(ACTION_START_WORKFLOW)
-                .putExtra(EXTRA_WORKFLOW_ATTEMPT, attemptId))
-        }
 
         /**
          * 开始任务;其他对话忙时排队。messageId 非空时按插话处理。

@@ -6,7 +6,7 @@
     <string name="voice_hub_realtime">تماس صوتی</string>
     <string name="voice_hub_services">سرویس‌های صوتی</string>
     <string name="voice_hub_services_sub">%1$d در دسترس</string>
-    <string name="voice_hub_footer">برای هر کار انتخاب کنید چه کسی انجامش دهد. سرویس‌های صوتی حساب‌هایی هستند که این گزینه‌ها از آن‌ها می‌آیند.</string>
+    <string name="voice_hub_footer">برای هر کار انتخاب کنید چه کسی انجامش دهد. حساب‌های صوتی در «ارائه‌دهندگان» افزوده می‌شوند.</string>
     <string name="voice_hub_setup">راه‌اندازی</string>
     <string name="voice_hub_off">خاموش</string>
     <string name="voice_hub_none">انتخاب نشده</string>

@@ -11,10 +11,9 @@
     <string name="settings_model">模型</string>
     <string name="settings_not_set">未設定</string>
     <string name="settings_phone_ops">手機操作</string>
-    <string name="settings_during_work">任務運行</string>
     <string name="settings_saved_data">儲存的資料</string>
     <string name="settings_advanced">進階</string>
-    <string name="settings_sandbox">檔案與計算環境</string>
+    <string name="settings_sandbox">執行環境</string>
     <string name="settings_developer">開發人員選項</string>
     <string name="settings_about">關於 Mika</string>
     <string name="pill_unsupported">不支援</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">狀態</string>
     <string name="settings_a11y">無障礙服務</string>
     <string name="settings_pace">操作節奏</string>
+    <string name="settings_pace_all_apps">所有 App</string>
     <string name="settings_pace_fast">快（預設）</string>
     <string name="settings_pace_fast_short">快</string>
     <string name="settings_pace_fast_detail">步與步之間不停</string>
@@ -42,9 +42,6 @@
     <string name="settings_pace_per_app_others">其他 App · 跟隨全域（%1$s）</string>
     <string name="settings_pace_follow_global">跟隨全域</string>
     <string name="settings_pace_follow_global_now">跟隨全域（%1$s）</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="other">%1$d 個</item>
-    </plurals>
     <string name="capsule_settings_title">浮動膠囊</string>
     <string name="capsule_settings_sub">用別的 App 時，在螢幕上看任務進展</string>
     <string name="capsule_settings_background">有的手機會關掉背景的 App；膠囊不見了的話，請在系統設定裡允許 Mika 在背景執行、自動啟動。</string>
@@ -198,9 +195,6 @@
     <string name="mcp_custom_timeout">連線逾時（秒）</string>
     <string name="mcp_custom_preview">結果預覽長度</string>
     <string name="mcp_custom_budget">單次任務成本預算</string>
-    <string name="settings_show_task_cost">顯示任務費用</string>
-    <string name="settings_task_token_budget">每個任務的 Token 預算</string>
-    <string name="settings_task_token_budget_sub">只統計服務商回報的輸入與輸出 Token。達到預算後不再發起下一次請求；進行中的請求可能讓用量超過預算，未回報用量的請求按 0 計。</string>
     <string name="settings_token_budget_unlimited">不限制</string>
     <string name="settings_token_budget_custom">自訂 Token 預算</string>
     <string name="settings_token_budget_apply">使用</string>
@@ -216,7 +210,6 @@
     <string name="settings_search_empty">沒有符合的設定項目</string>
     <string name="settings_splash_skip">自動跳過開屏廣告</string>
     <string name="settings_splash_skip_sub">你自己開 App 時替你點「跳過」</string>
-    <string name="settings_work_group_pocket">放在口袋裡</string>
     <plurals name="settings_memory_count">
         <item quantity="other">%1$d 條</item>
     </plurals>
@@ -227,4 +220,6 @@
     <string name="mcp_servers_added">已新增 · %1$d</string>
     <string name="mcp_catalog_section">服務目錄 · %1$d</string>
     <string name="mcp_catalog_added">已新增</string>
+    <string name="settings_sandbox_sub">Mika 處理檔案、執行腳本的地方</string>
+    <string name="settings_sandbox_aliases">沙盒 計算環境 檔案與計算環境</string>
 </resources>

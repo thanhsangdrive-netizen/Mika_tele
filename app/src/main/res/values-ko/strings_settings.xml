@@ -11,10 +11,9 @@
     <string name="settings_model">모델</string>
     <string name="settings_not_set">설정 안 됨</string>
     <string name="settings_phone_ops">휴대전화 제어</string>
-    <string name="settings_during_work">작업 실행</string>
     <string name="settings_saved_data">저장된 데이터</string>
     <string name="settings_advanced">고급</string>
-    <string name="settings_sandbox">파일 및 컴퓨팅 환경</string>
+    <string name="settings_sandbox">런타임</string>
     <string name="settings_developer">개발자 옵션</string>
     <string name="settings_about">Mika 정보</string>
     <string name="pill_unsupported">지원 안 함</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">상태</string>
     <string name="settings_a11y">접근성 서비스</string>
     <string name="settings_pace">조작 속도</string>
+    <string name="settings_pace_all_apps">모든 앱</string>
     <string name="settings_pace_fast">빠르게 (기본값)</string>
     <string name="settings_pace_fast_short">빠르게</string>
     <string name="settings_pace_fast_detail">단계 사이에 멈추지 않음</string>
@@ -42,9 +42,6 @@
     <string name="settings_pace_per_app_others">기타 앱 · 전체 설정 따름 (%1$s)</string>
     <string name="settings_pace_follow_global">전체 설정 따름</string>
     <string name="settings_pace_follow_global_now">전체 설정 따름 (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">플로팅 캡슐</string>
     <string name="capsule_settings_sub">다른 앱을 쓰는 동안에도 화면에서 작업 진행 상황을 확인해요</string>
     <string name="capsule_settings_background">일부 휴대전화는 백그라운드의 앱을 종료해요. 캡슐이 사라지면 휴대전화 시스템 설정에서 Mika의 백그라운드 실행과 자동 시작을 허용하세요.</string>
@@ -198,9 +195,6 @@
     <string name="mcp_custom_timeout">연결 시간 초과(초)</string>
     <string name="mcp_custom_preview">결과 미리보기 길이</string>
     <string name="mcp_custom_budget">작업별 비용 예산</string>
-    <string name="settings_show_task_cost">작업 비용 표시</string>
-    <string name="settings_task_token_budget">작업당 Token 예산</string>
-    <string name="settings_task_token_budget_sub">제공업체가 보고한 입력 및 출력 Token만 집계합니다. 예산에 도달하면 다음 요청을 시작하지 않습니다. 진행 중인 요청으로 예산을 초과할 수 있으며, 사용량이 보고되지 않은 호출은 0으로 계산합니다.</string>
     <string name="settings_token_budget_unlimited">제한 없음</string>
     <string name="settings_token_budget_custom">사용자 지정 Token 예산</string>
     <string name="settings_token_budget_apply">사용</string>
@@ -216,7 +210,6 @@
     <string name="settings_search_empty">일치하는 설정이 없습니다</string>
     <string name="settings_splash_skip">시작 광고 자동 건너뛰기</string>
     <string name="settings_splash_skip_sub">직접 앱을 열 때 「건너뛰기」를 눌러 줍니다</string>
-    <string name="settings_work_group_pocket">주머니 속</string>
     <plurals name="settings_memory_count">
         <item quantity="other">%1$d개</item>
     </plurals>
@@ -227,4 +220,6 @@
     <string name="mcp_servers_added">추가됨 · %1$d</string>
     <string name="mcp_catalog_section">서비스 목록 · %1$d</string>
     <string name="mcp_catalog_added">추가됨</string>
+    <string name="settings_sandbox_sub">Mika가 파일을 처리하고 스크립트를 실행하는 곳</string>
+    <string name="settings_sandbox_aliases">샌드박스 계산 환경</string>
 </resources>

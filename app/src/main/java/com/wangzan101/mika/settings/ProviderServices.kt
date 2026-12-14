@@ -223,12 +223,16 @@ fun ProviderStore.ttsModel(choice: VoiceChoice, capabilities: TtsCapabilities): 
 }
 
 /** 能拿来生成图片的服务商：填地址和 Key 的几类。Anthropic 和账号登录的几家不能出图，不列。 */
-fun Provider.canGenerateImages(): Boolean = kind == ProviderConfig.Kind.OpenAiCompat ||
-    kind == ProviderConfig.Kind.Gemini || kind == ProviderConfig.Kind.OpenAiResponses
+/**
+ * 这家服务商能不能出图。认得出是哪一家([Vendors.of])时照服务商表:表里写了出图才算(只能聊天的一家不会被当成能出图);
+ * 认不出的自定义地址(中转、自建)可能转发出图,接口说 OpenAI / Gemini 的照旧给用户选。
+ */
+fun Provider.canGenerateImages(): Boolean = Vendors.of(this)?.let { it.imageFor(this) != null }
+    ?: (kind == ProviderConfig.Kind.OpenAiCompat || kind == ProviderConfig.Kind.Gemini || kind == ProviderConfig.Kind.OpenAiResponses)
 
-/** 已有服务商出图走哪种接口：Gemini 走 Gemini 图像，其他走 OpenAI Images。 */
-fun Provider.imageProtocol(): ImageProtocol =
-    if (kind == ProviderConfig.Kind.Gemini) ImageProtocol.GeminiImage else ImageProtocol.OpenAiImages
+/** 已有服务商出图走哪种接口:服务商表写明的那种;自定义地址 Gemini 走 Gemini 图像,其他走 OpenAI Images。 */
+fun Provider.imageProtocol(): ImageProtocol = Vendors.of(this)?.imageFor(this)?.protocol
+    ?: if (kind == ProviderConfig.Kind.Gemini) ImageProtocol.GeminiImage else ImageProtocol.OpenAiImages
 
 /**
  * 图片生成用的模型。[choice] 指向用户在图片页添加的服务时，地址、Key 取那个服务([settings]);
@@ -244,6 +248,7 @@ fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilitie
         return when (service.protocol) {
             ImageProtocol.OpenAiImages -> OpenAiImagesModel(service.baseUrl, key, choice.model, capabilities, client, header)
             ImageProtocol.GeminiImage -> GeminiImageModel(service.baseUrl, key.orEmpty(), choice.model, capabilities, client, header)
+            else -> com.wangzan101.mika.core.model.VendorImageModel(service.protocol.dialect!!, service.baseUrl, key, choice.model, capabilities, client, header)
         }
     }
     val p = provider(choice.providerId)?.takeIf { it.canGenerateImages() } ?: return null
@@ -255,6 +260,8 @@ fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilitie
         ImageProtocol.OpenAiImages -> OpenAiImagesModel(p.baseUrl, key, choice.model, capabilities, client, header,
             keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
         ImageProtocol.GeminiImage -> GeminiImageModel(p.baseUrl, key.orEmpty(), choice.model, capabilities, client, header,
+            keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
+        else -> com.wangzan101.mika.core.model.VendorImageModel(p.imageProtocol().dialect!!, p.baseUrl, key, choice.model, capabilities, client, header,
             keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
     }
 }
@@ -311,7 +318,11 @@ internal fun ProviderStore.listedOf(cfg: ProviderConfig): ListedModel? =
 /** 列出这个服务商的可用模型(见 [ModelCatalog]);不属于任何对话,声明了会话头的用新的会话号。 */
 suspend fun ProviderStore.listModels(kind: ProviderConfig.Kind, baseUrl: String, apiKey: String?, sessionHeader: String? = null): ModelListResult {
     val probeKey = apiKey?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() ?: it }
-    return modelLister(kind, baseUrl, probeKey, headers(sessionHeader, ModelSession.fresh()))
+    val listed = modelLister(kind, baseUrl, probeKey, headers(sessionHeader, ModelSession.fresh()))
+    // 这家不提供列表、或列出来是空的:用内置的这家模型清单。Key 不对、连不上这类失败照实说,不拿清单盖过去
+    val noList = (listed as? ModelListResult.Failed)?.reason == ListFailure.NotSupported || (listed as? ModelListResult.Ok)?.models?.isEmpty() == true
+    if (!noList) return listed
+    return com.wangzan101.mika.core.model.ModelFacts.listed(baseUrl)?.let { ModelListResult.Ok(it, fromCatalog = true) } ?: listed
 }
 
 /** 重新列一个已连接服务商的模型:用存着的 Key;订阅登录用访问令牌(快过期先换新的)。 */

@@ -168,7 +168,7 @@ fun ChatDrawer(
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
             else {
                 onUpdate?.let { UpdateButton(it); Spacer(Modifier.width(10.dp)) }
-                SettingsButton(haze, dot = !readiness(check).second, onClick = onSettings)
+                NewChatButton(haze, onClick = onNew)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -182,9 +182,9 @@ fun ChatDrawer(
             DrawerEntry("mini", MikaIcons.Cube, stringResource(R.string.miniapp_flag_title), "drawer-miniapps", onMiniApps),
             DrawerEntry("calls", MikaIcons.Handset, stringResource(R.string.drawer_calls), "drawer-calls", onCalls),
             DrawerEntry("teach", MikaIcons.Hand, stringResource(R.string.teach_title), "drawer-teach", onTeach),
-            // 项目是进阶用法:新建入口和别的功能一样排在这里(默认收在「全部功能」里),建了项目以后下面才有「项目」段
+            // 项目是进阶用法:还没有项目时新建入口排在这里(默认收在「更多」里);建了项目以后下面有「项目」段,标题旁的「+」就是入口,这里不再重复
             DrawerEntry("project", MikaIcons.FolderPlus, stringResource(R.string.drawer_new_project), "drawer-new-project", onNewProject),
-        )
+        ).filter { it.key != "project" || !showProjectsSection }
         // 搜索时搜索框下面按归档状态筛;归档视图里没有搜索,自然也没有这一行
         if (searchActive && !selecting) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)
         // 普通列表的滚动位置在抽屉收起和切入搜索/归档期间保留;收起时不挂载 LazyColumn,避免空列表把位置夹回顶部
@@ -348,7 +348,8 @@ fun ChatDrawer(
                     onQueryChange("")
                     focusManager.clearFocus()
                 },
-                onNew = onNew,
+                settingsDot = !readiness(check).second,
+                onSettings = onSettings,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }

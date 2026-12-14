@@ -42,7 +42,7 @@ interface VideoBackend {
 
 /** 已接入的视频生成协议。 */
 object VideoBackends {
-    val all: List<VideoBackend> = listOf(ArkSeedance, OpenAiVideos)
+    val all: List<VideoBackend> = listOf(ArkSeedance, OpenAiVideos, DashScopeWan, MiniMaxHailuo, ZhipuCogVideo, SiliconFlowVideo, KlingVideo)
 
     fun of(id: String?): VideoBackend? = all.firstOrNull { it.id == id }
 

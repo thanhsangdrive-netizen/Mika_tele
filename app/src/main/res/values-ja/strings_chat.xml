@@ -23,7 +23,6 @@
     <string name="recommendations_add">タスクを追加</string>
     <string name="recommendations_edit">タスクを編集</string>
     <string name="recommendations_empty">おすすめタスクはまだありません</string>
-    <string name="recommendations_empty_sub">追加すると新しいチャットのホームに表示されます</string>
     <string name="recommendations_title_label">タイトル</string>
     <string name="recommendations_prompt_label">プロンプト</string>
     <string name="recommendations_delete">削除</string>
@@ -37,7 +36,7 @@
     <string name="recommendations_unreadable">保存したおすすめタスクを読み取れないため、まだ変更できません。</string>
     <string name="recommendations_reset">消去して最初から始める</string>
     <string name="recommendations_reset_body">読み取れないファイルは空のリストに置き換えられます。</string>
-    <string name="recommendations_footer">新しいチャットのホームでタスクをタップすると、プロンプトが入力欄に入ります。自動では送信されません。</string>
+    <string name="recommendations_footer">タップすると新しいチャットを開いて入力欄に入れます。確認してから送信してください。変更・削除・並べ替えは右上の「編集」から。</string>
     <string name="share_draft_replace_body">共有された内容で現在の下書きが置き換えられます。</string>
     <string name="chat_working_on">%1$s で作業中</string>
     <string name="chat_working">作業中</string>
@@ -257,7 +256,6 @@
     <string name="chat_usage_view_details">トークン使用量を表示</string>
     <string name="chat_task_cost_estimate">約 %1$s</string>
     <string name="chat_task_cost_partial">%1$s（一部）</string>
-    <string name="chat_task_cost_unavailable">費用を見積もれません</string>
     <string name="follow_up_steer">ガイド</string>
     <string name="follow_up_queue">待機</string>
     <string name="follow_up_queue_hint">現在のタスクが終わると自動で開始します</string>
@@ -285,7 +283,8 @@
     <string name="chat_example_schedule">毎朝 8 時に今日の天気を確認するようリマインドして</string>
     <string name="chat_empty_value">ひとこと言えば、Mika が片づけます</string>
     <string name="saved_task_save">タスクとして保存</string>
-    <string name="task_field_add">入力項目を追加</string>
+    <string name="task_field_add">毎回入れる空欄</string>
+    <string name="task_field_hint">たとえば「都市」：このタスクを使うたびに、まず何を入れるか聞きます。</string>
     <string name="task_field_name">項目名</string>
     <string name="task_field_name_invalid">名前は1〜40文字で、波括弧や改行は使えません。</string>
     <string name="task_field_insert">挿入</string>
@@ -299,9 +298,6 @@
     <string name="plus_skills_empty">個人スキルはまだありません。やり遂げたタスクから Mika が覚えたスキルがここに表示されます。</string>
     <string name="plus_clipboard_empty">クリップボードに貼り付けられる文字がありません</string>
     <string name="plus_skill_directive">「%1$s」スキルを使う：</string>
-    <string name="plus_reuse">よく使う</string>
-    <string name="plus_reuse_hint">フレーズ · リスト · フロー</string>
-    <string name="plus_reuse_phrases">よく使うフレーズ</string>
     <string name="drawer_calls">AI 電話</string>
     <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
     <string name="chat_idea_maps">一番近いカフェまでナビして</string>
@@ -333,8 +329,8 @@
     <string name="chat_edited_resend">再送信</string>
     <string name="chat_resend_edited_title">編集したメッセージを再送信</string>
     <string name="chat_hide_edits">編集を非表示</string>
-    <string name="recommendations_home_group">新しいチャットのホーム</string>
     <string name="recommendations_edit_list">編集</string>
     <string name="drawer_nav_drag_hint">長押しで並べ替え</string>
     <string name="drawer_update">更新</string>
+    <string name="plus_no_attach">この端末では画像やファイルを送れません（Mika がファイルを扱うランタイムは 64 ビット ARM 端末のみ対応）。</string>
 </resources>

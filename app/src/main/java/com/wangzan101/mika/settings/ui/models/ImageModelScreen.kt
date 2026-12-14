@@ -28,6 +28,12 @@ import com.wangzan101.mika.settings.ImageProtocol
 import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.canGenerateImages
+import com.wangzan101.mika.settings.Ability
+import com.wangzan101.mika.settings.Vendors
+import com.wangzan101.mika.ui.components.SelectChip
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.wangzan101.mika.settings.imageModel
 import com.wangzan101.mika.settings.imageProtocol
 import com.wangzan101.mika.ui.components.FooterNote
@@ -49,7 +55,7 @@ import kotlinx.coroutines.launch
  * 不在 [com.wangzan101.mika.core.model.ModelRole] 里:图片模型不参与对话、工具调用和上下文。
  */
 @Composable
-fun ImageModelScreen(store: ProviderStore, onBack: () -> Unit) {
+fun ImageModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {
     val context = LocalContext.current
     val settings = remember { ImageModelSettings.get(context) }
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -57,12 +63,16 @@ fun ImageModelScreen(store: ProviderStore, onBack: () -> Unit) {
         BackHandler { adding = false }
         AddImageServicePage(settings, onDone = { adding = false })
     } else {
-        ImageModelPage(store, settings, onAdd = { adding = true }, onBack = onBack)
+        ImageModelPage(store, settings, onAdd = { adding = true }, onBack = onBack, onAsk = onAsk)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ImageModelPage(store: ProviderStore, settings: ImageModelSettings, onAdd: () -> Unit, onBack: () -> Unit) {
+private fun ImageModelPage(
+    store: ProviderStore, settings: ImageModelSettings, onAdd: () -> Unit, onBack: () -> Unit,
+    onAsk: (VendorDirectoryRequest.Ask) -> Unit,
+) {
     val state by settings.state.collectAsState()
     val providers by store.providers.collectAsState()
     val scope = rememberCoroutineScope()
@@ -90,7 +100,12 @@ private fun ImageModelPage(store: ProviderStore, settings: ImageModelSettings, o
                 RadioRow(
                     ModelsCopy.providerName(p), selected = choice?.providerId == p.id,
                     subtitle = tr(R.string.image_service_protocol, protocolName(protocol)),
-                    onClick = { settings.setChoice(ImageChoice(p.id, model, protocol)); test = null },
+                    onClick = {
+                        // 换到表里写了出图模型的一家:模型名不是这家的就换成它的第一个
+                        val offered = Vendors.of(p)?.imageFor(p)?.models.orEmpty()
+                        if (offered.isNotEmpty() && model !in offered) model = offered.first()
+                        settings.setChoice(ImageChoice(p.id, model, protocol)); test = null
+                    },
                 )
             }
             state.services.forEach { s ->
@@ -105,8 +120,10 @@ private fun ImageModelPage(store: ProviderStore, settings: ImageModelSettings, o
                 onClick = onAdd, modifier = Modifier.testTag("image-add-service"),
             ) { RowChevron() }
         }
+        if (choice == null) UnconnectedVendors(Ability.Image, providers, onAsk)
 
         choice?.let { selected ->
+            val offered = eligible.firstOrNull { it.id == selected.providerId }?.let { Vendors.of(it)?.imageFor(it)?.models }.orEmpty()
             GroupCard(Modifier.padding(top = 12.dp)) {
                 InputRow(
                     tr(R.string.image_model_name), model,
@@ -115,8 +132,21 @@ private fun ImageModelPage(store: ProviderStore, settings: ImageModelSettings, o
                         settings.setChoice(selected.copy(model = it))
                         test = null
                     },
-                    placeholder = "gpt-image-1", first = true, modifier = Modifier.testTag("image-model"),
+                    placeholder = offered.firstOrNull() ?: "gpt-image-1", first = true, modifier = Modifier.testTag("image-model"),
                 )
+            }
+            // 这家在表里写了的出图模型:点一下填进去
+            if (offered.size > 1) FlowRow(
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                offered.forEach { m ->
+                    SelectChip(m, model == m, {
+                        model = m
+                        settings.setChoice(selected.copy(model = m))
+                        test = null
+                    }, small = true)
+                }
             }
 
             MikaButton(
@@ -195,4 +225,10 @@ private fun AddImageServicePage(settings: ImageModelSettings, onDone: () -> Unit
 private fun protocolName(p: ImageProtocol): String = when (p) {
     ImageProtocol.OpenAiImages -> tr(R.string.image_protocol_openai)
     ImageProtocol.GeminiImage -> tr(R.string.image_protocol_gemini)
+    ImageProtocol.DashScope -> "DashScope"
+    ImageProtocol.Seedream -> "Seedream"
+    ImageProtocol.Zhipu -> "BigModel"
+    ImageProtocol.SiliconFlow -> "SiliconFlow"
+    ImageProtocol.MiniMax -> "MiniMax"
+    ImageProtocol.Xai -> "xAI"
 }

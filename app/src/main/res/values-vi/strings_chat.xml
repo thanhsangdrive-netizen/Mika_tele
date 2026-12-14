@@ -23,7 +23,6 @@
     <string name="recommendations_add">Thêm tác vụ</string>
     <string name="recommendations_edit">Sửa tác vụ</string>
     <string name="recommendations_empty">Chưa có tác vụ đã lưu</string>
-    <string name="recommendations_empty_sub">Các tác vụ đã thêm xuất hiện trong cuộc trò chuyện mới</string>
     <string name="recommendations_title_label">Tiêu đề</string>
     <string name="recommendations_prompt_label">Prompt</string>
     <string name="recommendations_delete">Xóa</string>
@@ -37,7 +36,7 @@
     <string name="recommendations_unreadable">Không đọc được các tác vụ đã lưu, nên chưa thể thay đổi chúng.</string>
     <string name="recommendations_reset">Xóa sạch và bắt đầu lại</string>
     <string name="recommendations_reset_body">Tệp không đọc được sẽ được thay bằng danh sách trống.</string>
-    <string name="recommendations_footer">Trong cuộc trò chuyện mới, nhấn vào một tác vụ để đưa prompt của nó vào ô nhập. Nó không được gửi tự động.</string>
+    <string name="recommendations_footer">Chạm một tác vụ để mở cuộc trò chuyện mới với nội dung trong ô nhập; bạn xem rồi gửi. Muốn sửa, xóa hay đổi thứ tự, chạm Chỉnh sửa.</string>
     <string name="share_draft_replace_body">Nội dung được chia sẻ này sẽ thay thế bản nháp hiện tại của bạn.</string>
     <string name="chat_working_on">Đang làm việc trong %1$s</string>
     <string name="chat_working">Đang làm việc</string>
@@ -257,7 +256,6 @@
     <string name="chat_usage_view_details">Xem mức dùng token</string>
     <string name="chat_task_cost_estimate">Ước tính %1$s</string>
     <string name="chat_task_cost_partial">%1$s (một phần)</string>
-    <string name="chat_task_cost_unavailable">Không có thông tin chi phí</string>
     <string name="follow_up_steer">Điều hướng</string>
     <string name="follow_up_queue">Xếp hàng</string>
     <string name="follow_up_queue_hint">Bắt đầu sau khi tác vụ hiện tại hoàn thành</string>
@@ -285,7 +283,8 @@
     <string name="chat_example_schedule">Mỗi sáng lúc 8 giờ, nhắc tôi kiểm tra thời tiết.</string>
     <string name="chat_empty_value">Chỉ cần một câu, Mika lo trọn việc cho bạn</string>
     <string name="saved_task_save">Lưu thành tác vụ</string>
-    <string name="task_field_add">Thêm trường điền</string>
+    <string name="task_field_add">Chỗ trống điền mỗi lần</string>
+    <string name="task_field_hint">Ví dụ "thành phố": mỗi lần dùng tác vụ này sẽ hỏi bạn điền gì trước.</string>
     <string name="task_field_name">Tên trường</string>
     <string name="task_field_name_invalid">Dùng 1–40 ký tự, không có dấu ngoặc nhọn hay ngắt dòng.</string>
     <string name="task_field_insert">Chèn</string>
@@ -299,9 +298,6 @@
     <string name="plus_skills_empty">Chưa có kỹ năng cá nhân. Các kỹ năng Mika học từ tác vụ đã hoàn thành sẽ xuất hiện ở đây.</string>
     <string name="plus_clipboard_empty">Không có gì để dán từ bảng tạm</string>
     <string name="plus_skill_directive">Dùng kỹ năng “%1$s”: </string>
-    <string name="plus_reuse">Đã lưu</string>
-    <string name="plus_reuse_hint">Cụm từ · danh sách · quy trình</string>
-    <string name="plus_reuse_phrases">Cụm từ đã lưu</string>
     <string name="drawer_calls">Cuộc gọi AI</string>
     <string name="chat_idea_maps">Chỉ đường đến quán cà phê gần nhất</string>
     <string name="chat_idea_camera">Mở máy ảnh và chụp một tấm</string>
@@ -331,8 +327,8 @@
     <string name="chat_edited_resend">Gửi lại</string>
     <string name="chat_resend_edited_title">Gửi lại tin nhắn đã sửa</string>
     <string name="chat_hide_edits">Ẩn chỉnh sửa</string>
-    <string name="recommendations_home_group">Trang đầu cuộc trò chuyện mới</string>
     <string name="recommendations_edit_list">Sửa</string>
     <string name="drawer_nav_drag_hint">Nhấn giữ để sắp xếp</string>
     <string name="drawer_update">Cập nhật</string>
+    <string name="plus_no_attach">Điện thoại này không gửi được ảnh và tệp: môi trường chạy Mika dùng cho tệp chỉ hỗ trợ điện thoại ARM 64 bit.</string>
 </resources>

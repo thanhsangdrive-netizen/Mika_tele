@@ -57,10 +57,13 @@ import com.wangzan101.mika.ui.openInBrowser
 /** 添加服务商:先是「用账号登录」一组(不用填 Key),再是填 Key 的:预设胶囊 → (自定义时)接口类型和地址 → API Key →「测试并保存」。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AddProviderForm(ui: ModelSetupUi, actions: ModelSetupActions, standalone: Boolean = false) {
+internal fun AddProviderForm(
+    ui: ModelSetupUi, actions: ModelSetupActions, standalone: Boolean = false,
+    /** 从目录点了某一家进来:只给这几个预设(一个时不显示胶囊),不显示账号登录。为 null 时给全部。 */
+    only: List<String>? = null,
+) {
     val c = MikaTheme.colors
     val f = ui.form
-    var showKey by remember { mutableStateOf(false) }
     var confirmUntested by remember { mutableStateOf(false) }
     if (!standalone) {
         Text(
@@ -69,14 +72,15 @@ internal fun AddProviderForm(ui: ModelSetupUi, actions: ModelSetupActions, stand
         )
     }
     // Sign-in options (ChatGPT, xAI, OpenRouter)
-    AccountSignInGroup(ui, actions.openSignIn, actions.openProvider)
+    if (only == null) AccountSignInGroup(ui, actions.openSignIn, actions.openProvider)
     // 填 Key 的一组:预设胶囊
-    GroupLabel(ModelsCopy.KEY_GROUP)
-    FlowRow(
+    val presets = only?.let { labels -> ProviderPresets.all.filter { it.label in labels } } ?: ProviderPresets.all
+    if (only == null) GroupLabel(ModelsCopy.KEY_GROUP)
+    if (presets.size > 1) FlowRow(
         Modifier.fillMaxWidth().padding(bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ProviderPresets.all.forEach { p ->
+        presets.forEach { p ->
             SelectChip(if (p == ProviderPresets.custom) stringResource(R.string.preset_custom) else p.label, f.preset == p.label, { actions.selectPreset(p.label) }, Modifier.testTag("preset-${p.label}"))
         }
     }
@@ -157,97 +161,7 @@ internal fun AddProviderForm(ui: ModelSetupUi, actions: ModelSetupActions, stand
                 modifier = Modifier.testTag("setup-nickname"),
             )
         }
-        // ── API Key input — multi-line, large, prominent ──────────────────
-        val parsedKeys = remember(f.apiKey) { com.wangzan101.mika.core.model.KeyPoolManager.shared.parseKeys(f.apiKey) }
-        val poolActive = parsedKeys.size > 1
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(top = if (!f.urlEditable) 0.dp else 0.dp, bottom = 2.dp)
-        ) {
-            if (!f.urlEditable) Hairline(start = 0.dp)
-            Row(
-                Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    ModelSetupCopy.API_KEY,
-                    style = MikaType.Body, color = c.ink,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    if (showKey) stringResource(R.string.hide) else stringResource(R.string.show),
-                    Modifier.clickable { showKey = !showKey }.padding(start = 8.dp),
-                    fontSize = 13.sp, color = c.ink,
-                )
-            }
-            // Large text area for single or multi-key paste
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .background(c.fill, MikaShapes.Button)
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
-            ) {
-                if (f.apiKey.isEmpty()) {
-                    Text(
-                        if (f.keyRequired) ModelSetupCopy.KEY_POOL_HINT
-                        else ModelSetupCopy.KEY_OPTIONAL,
-                        style = MikaType.Body, color = c.ink3, lineHeight = 20.sp,
-                    )
-                }
-                androidx.compose.foundation.text.BasicTextField(
-                    value = f.apiKey,
-                    onValueChange = { raw ->
-                        val accepted = com.wangzan101.mika.core.model.ApiKeyText.accept(raw)
-                        actions.setApiKey(accepted.text)
-                    },
-                    modifier = Modifier.fillMaxWidth().testTag("setup-api-key"),
-                    minLines = 2,
-                    maxLines = 5,
-                    textStyle = MikaType.Body.copy(
-                        color = c.ink,
-                        fontFamily = if (!showKey) null else androidx.compose.ui.text.font.FontFamily.Monospace,
-                    ),
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent),
-                    visualTransformation = if (showKey) androidx.compose.ui.text.input.VisualTransformation.None
-                                           else androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                )
-            }
-            // Live pool feedback
-            when {
-                poolActive -> Text(
-                    KeyPoolCopy.detectedSetup(parsedKeys.size),
-                    Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
-                    style = MikaType.Caption, color = c.ok,
-                )
-                f.keyNotice == com.wangzan101.mika.core.model.ApiKeyText.Notice.IllegalCharacters -> Text(
-                    ModelSetupCopy.KEY_ILLEGAL,
-                    Modifier.padding(top = 6.dp).testTag("setup-key-notice-illegal"),
-                    style = MikaType.Caption, color = c.bad,
-                )
-                f.keyNotice == com.wangzan101.mika.core.model.ApiKeyText.Notice.InvisibleRemoved -> Text(
-                    ModelSetupCopy.KEY_INVISIBLE_REMOVED,
-                    Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
-                    style = MikaType.Caption, color = c.ink2,
-                )
-                f.apiKey.isNotBlank() -> Text(
-                    stringResource(R.string.model_key_one_ready),
-                    Modifier.padding(top = 6.dp),
-                    style = MikaType.Caption, color = c.ok,
-                )
-            }
-            // 按地址认得出服务商时,给官方 Key 申请页的直达链接;认不出不显示
-            ProviderKeySites.forBaseUrl(f.baseUrl)?.let { url ->
-                val context = LocalContext.current
-                Text(
-                    ModelSetupCopy.KEY_WEBSITE,
-                    Modifier.padding(top = 6.dp).clickable { openInBrowser(context, url) }.testTag("setup-key-website"),
-                    style = MikaType.Caption, color = c.ink,
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-        }
+        ApiKeyField(f, actions.setApiKey, topHairline = !f.urlEditable)
         if (f.showModel) {
             InputRow(
                 ModelSetupCopy.MODEL_NAME, f.model, actions.setModel, ModelSetupCopy.modelExample(f.exampleKind),
@@ -305,6 +219,103 @@ internal fun AddProviderForm(ui: ModelSetupUi, actions: ModelSetupActions, stand
         },
     )
     FooterNote(tr(R.string.model_test_catalog_note), Modifier.padding(top = 6.dp))
+}
+
+/** API Key 一栏:多行大框(多把 Key 换行或逗号分开),显示 / 隐藏,下面是识别结果;[keySite] 时再给这家申请 Key 的链接。 */
+@Composable
+internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: Boolean, keySite: Boolean = true) {
+    val c = MikaTheme.colors
+    var showKey by remember { mutableStateOf(false) }
+    val parsedKeys = remember(f.apiKey) { com.wangzan101.mika.core.model.KeyPoolManager.shared.parseKeys(f.apiKey) }
+    val poolActive = parsedKeys.size > 1
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = if (!f.urlEditable) 0.dp else 0.dp, bottom = 2.dp)
+    ) {
+        if (topHairline) Hairline(start = 0.dp)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                ModelSetupCopy.API_KEY,
+                style = MikaType.Body, color = c.ink,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                if (showKey) stringResource(R.string.hide) else stringResource(R.string.show),
+                Modifier.clickable { showKey = !showKey }.padding(start = 8.dp),
+                fontSize = 13.sp, color = c.ink,
+            )
+        }
+        // Large text area for single or multi-key paste
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .background(c.fill, MikaShapes.Button)
+                .padding(horizontal = 14.dp, vertical = 12.dp)
+        ) {
+            if (f.apiKey.isEmpty()) {
+                Text(
+                    if (f.keyRequired) ModelSetupCopy.KEY_POOL_HINT
+                    else ModelSetupCopy.KEY_OPTIONAL,
+                    style = MikaType.Body, color = c.ink3, lineHeight = 20.sp,
+                )
+            }
+            androidx.compose.foundation.text.BasicTextField(
+                value = f.apiKey,
+                onValueChange = { raw ->
+                    val accepted = com.wangzan101.mika.core.model.ApiKeyText.accept(raw)
+                    setApiKey(accepted.text)
+                },
+                modifier = Modifier.fillMaxWidth().testTag("setup-api-key"),
+                minLines = 2,
+                maxLines = 5,
+                textStyle = MikaType.Body.copy(
+                    color = c.ink,
+                    fontFamily = if (!showKey) null else androidx.compose.ui.text.font.FontFamily.Monospace,
+                ),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent),
+                visualTransformation = if (showKey) androidx.compose.ui.text.input.VisualTransformation.None
+                                       else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            )
+        }
+        // Live pool feedback
+        when {
+            poolActive -> Text(
+                KeyPoolCopy.detectedSetup(parsedKeys.size),
+                Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
+                style = MikaType.Caption, color = c.ok,
+            )
+            f.keyNotice == com.wangzan101.mika.core.model.ApiKeyText.Notice.IllegalCharacters -> Text(
+                ModelSetupCopy.KEY_ILLEGAL,
+                Modifier.padding(top = 6.dp).testTag("setup-key-notice-illegal"),
+                style = MikaType.Caption, color = c.bad,
+            )
+            f.keyNotice == com.wangzan101.mika.core.model.ApiKeyText.Notice.InvisibleRemoved -> Text(
+                ModelSetupCopy.KEY_INVISIBLE_REMOVED,
+                Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
+                style = MikaType.Caption, color = c.ink2,
+            )
+            f.apiKey.isNotBlank() -> Text(
+                stringResource(R.string.model_key_one_ready),
+                Modifier.padding(top = 6.dp),
+                style = MikaType.Caption, color = c.ok,
+            )
+        }
+        // 按地址认得出服务商时,给官方 Key 申请页的直达链接;认不出不显示
+        if (keySite) ProviderKeySites.forBaseUrl(f.baseUrl)?.let { url ->
+            val context = LocalContext.current
+            Text(
+                ModelSetupCopy.KEY_WEBSITE,
+                Modifier.padding(top = 6.dp).clickable { openInBrowser(context, url) }.testTag("setup-key-website"),
+                style = MikaType.Caption, color = c.ink,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+    }
 }
 
 /**

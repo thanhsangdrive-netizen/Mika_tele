@@ -6,7 +6,7 @@
     <string name="voice_hub_realtime">Chamada de voz</string>
     <string name="voice_hub_services">Serviços de voz</string>
     <string name="voice_hub_services_sub">%1$d disponíveis</string>
-    <string name="voice_hub_footer">Escolha quem faz cada tarefa. Os serviços de voz são as contas de onde vêm essas opções.</string>
+    <string name="voice_hub_footer">Escolha quem faz cada tarefa. As contas de voz são adicionadas em Provedores.</string>
     <string name="voice_hub_setup">Configurar</string>
     <string name="voice_hub_off">Desligado</string>
     <string name="voice_hub_none">Não escolhido</string>

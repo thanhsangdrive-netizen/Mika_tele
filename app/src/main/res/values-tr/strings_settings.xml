@@ -11,10 +11,9 @@
     <string name="settings_model">Model</string>
     <string name="settings_not_set">Ayarlanmadı</string>
     <string name="settings_phone_ops">Telefon kontrolü</string>
-    <string name="settings_during_work">Görev çalışıyor</string>
     <string name="settings_saved_data">Kayıtlı veriler</string>
     <string name="settings_advanced">Gelişmiş</string>
-    <string name="settings_sandbox">Dosyalar ve bilgi işlem ortamı</string>
+    <string name="settings_sandbox">Çalışma zamanı</string>
     <string name="settings_developer">Geliştirici seçenekleri</string>
     <string name="settings_about">Mika hakkında</string>
     <string name="pill_unsupported">Desteklenmiyor</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">Durum</string>
     <string name="settings_a11y">Erişilebilirlik hizmeti</string>
     <string name="settings_pace">Çalışma hızı</string>
+    <string name="settings_pace_all_apps">Tüm uygulamalar</string>
     <string name="settings_pace_fast">Hızlı (varsayılan)</string>
     <string name="settings_pace_fast_short">Hızlı</string>
     <string name="settings_pace_fast_detail">Adımlar arasında durmaz</string>
@@ -42,10 +42,6 @@
     <string name="settings_pace_per_app_others">Diğer uygulamalar · genel tempo (%1$s)</string>
     <string name="settings_pace_follow_global">Genel tempo</string>
     <string name="settings_pace_follow_global_now">Genel tempo (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="one">%1$d</item>
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">Yüzen kapsül</string>
     <string name="capsule_settings_sub">Diğer uygulamaları kullanırken görev ilerlemesini ekranda görün</string>
     <string name="capsule_settings_background">Bazı telefonlar uygulamaları arka planda kapatır. Kapsül kaybolursa, telefonunuzun sistem ayarlarında Mika\'nın arka planda çalışmasına ve otomatik başlamasına izin verin.</string>
@@ -199,9 +195,6 @@
     <string name="mcp_custom_timeout">Bağlantı zaman aşımı (saniye)</string>
     <string name="mcp_custom_preview">Sonuç önizleme uzunluğu</string>
     <string name="mcp_custom_budget">Görev başına maliyet bütçesi</string>
-    <string name="settings_show_task_cost">Görev maliyetini göster</string>
-    <string name="settings_task_token_budget">Görev başına token bütçesi</string>
-    <string name="settings_task_token_budget_sub">Yalnızca sağlayıcının bildirdiği giriş ve çıkış tokenları sayılır. Bütçeye ulaşıldığında daha fazla istek yapılmaz. Uçuştaki bir istek kullanımı bütçenin üzerine taşıyabilir; kullanım bildirmeyen çağrılar 0 sayılır.</string>
     <string name="settings_token_budget_unlimited">Sınırsız</string>
     <string name="settings_token_budget_custom">Özel token bütçesi</string>
     <string name="settings_token_budget_apply">Kullan</string>
@@ -218,7 +211,6 @@
     <string name="settings_search_empty">Eşleşen ayar yok</string>
     <string name="settings_splash_skip">Açılış reklamlarını atla</string>
     <string name="settings_splash_skip_sub">Bir uygulamayı kendiniz açtığınızda Mika «Geç»e dokunur</string>
-    <string name="settings_work_group_pocket">Cepteyken</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d öğe</item>
         <item quantity="other">%1$d öğe</item>
@@ -231,4 +223,6 @@
     <string name="mcp_servers_added">Eklenenler · %1$d</string>
     <string name="mcp_catalog_section">Hizmet dizini · %1$d</string>
     <string name="mcp_catalog_added">Eklendi</string>
+    <string name="settings_sandbox_sub">Mika\'nın dosyaları işleyip betik çalıştırdığı yer</string>
+    <string name="settings_sandbox_aliases">sandbox hesaplama ortamı</string>
 </resources>

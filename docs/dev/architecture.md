@@ -18,7 +18,7 @@
           └──────────┬──────────┘
           FrontDesk(core/frontdesk,每条对话一个,DeskRegistry 管):陪用户说话,派单、补充、转达回答、取消
                      │ DeskTaskPort(app/frontdesk/AppDeskTaskPort.kt)
- 其他来源  定时/条件触发 │ 父任务(子任务)│ 电脑(CLI / MCP)│ 微信/Telegram/Discord/Slack 渠道 │ 流程
+ 其他来源  定时/条件触发 │ 父任务(子任务)│ 电脑(CLI / MCP)│ 微信/Telegram/Discord/Slack 渠道
                      │
           TaskService(前台服务,安卓宿主)
           TaskCenter(每个对话一个 Run、并行上限、排队)· RunStore · Outbox
@@ -94,11 +94,10 @@
 | `voice/` | 语音:语音目录、识别与朗读、按住说话;`voice/ondevice/` 是本机离线识别(§16) |
 | `channel/` | 远程渠道登记表 `RemoteChannels`、渠道运行时接口 `ChannelRuntime`,以及各渠道共用的保活服务、任务路由、收件规则、网络切换(§2「送达」) |
 | `wechat/`、`telegram/`、`discord/`、`slack/` | 微信渠道,以及 Telegram Bot、Discord Bot、Slack 应用渠道(默认只收私聊,群聊开关打开后也收 @ 它的消息)(§2「送达」「群聊 @」) |
-| `workflow/` | 流程(§22) |
 | `proactive/` | 通知主动学习的监听、判定与归纳(§21) |
 | `teach/` | 教 Mika(§11) |
 | `capsule/`、`assistant/` | 悬浮胶囊与扇形入口;Mika 当默认数字助理时叫出的面板 |
-| `pocket/` | 口袋模式:任务运行时手机被遮挡且环境暗,盖上一层防误触,停下后还遮挡着就锁屏(设置里一个开关,同时写两个偏好) |
+| `pocket/` | 口袋模式:任务运行时手机被遮挡且环境暗,盖上一层防误触,停下后还遮挡着就锁屏(一直开着,不给开关;手机没有距离、光线传感器时不起作用) |
 | `browser/`、`web/` | 用户用的浏览器;网页接管与网页文件 |
 | `cap/` | 各能力的安卓实现(`phone`、`web`、`sandbox`、`phonedata`、`audio`、`image`、`root`) |
 | `mcp/` | 连接电脑(MCP 服务端)与 MCP 服务器(客户端)的运行时和页面 |
@@ -334,12 +333,9 @@ REST 和长连接都经 `NetProxy`。
   付款本身(判定是 pay)不经同意,交给用户亲手付(`hand_to_user`,reason=payment)。
   审批结论都记进运行记录(`RunEvent.Approval`,对外的、花钱的和没放行的),核查据此知道任务做过对外的事。
   没有审批档位,也没有任务内、长期授权。
-- **询问 / 自主**:全局一个开关,在设置 › 任务运行最前面的「做事方式」一组(「自主模式」,测试标签 `work-autonomous`),默认关即询问;值存在 `ApprovalStore` 的 JSON 里(`autonomous`)。
-  `ApprovalControl`(`settings/ApprovalControl.kt`)在每个任务开工时给一份 `RunApproval`(自主与否取全局的),`TaskRun` 据此装:询问时 `confirmations = ConfirmationGate()`、`autonomous = false`,花钱的一步被拦成 `confirmation_required`,下单一类由模型调 `request_confirmation`(必须写出屏上的金额,写不出金额的申请直接退回、不交给用户),用户在对话页的卡片、悬浮胶囊的卡片或通知上回答(只同意这一次 / 不同意;工具声明要问、不花钱的(`Risk.taskWide`,含打电话、卸载、清数据;付款和只在付款时问的 `request_confirmation` 不给)另有「本次任务内都允许」(`ConfirmChoice.Task`):`ConfirmationGate` 记下这一类(`SameKind`:动作、App 或能力、对象,不含内容),本任务里同类的下一步 `ConfirmDecision` 直接放行(这时不另留一次性同意;拨号的对象是号码),任务开始和结束时随 `reset` 清掉),回答经 `TaskService` → `TaskRun.confirm` → `RunInbox` 交给循环;自主时 `confirmations = null`、`autonomous = true`、不提供 `request_confirmation`,判定照跑(对外动作的间隔照样认)但连付款也不拦。
-  换开关(`ApprovalControl.setAutonomous`)存下来管之后的任务,正在跑的任务都跟着换:开工时是询问的任务中途换成自主,下一步起不再拦(已经弹出的确认照常等回答);开工时是自主的任务中途换成询问,留给下一个任务(工具和提示词一个任务内不变)。
-  悬浮胶囊里发起、接着聊的任务、子任务、定时触发都按这个开关;电脑经 CLI / MCP 交来的任务例外:`ApprovalControl.start(remote = true)` 一律按询问开工、不跟开关变,付款这一步在这类任务里永远不做(见「电脑连接」一节);子任务本来就只读,询问时它过关卡、花钱的一步一律拒绝。
-  定时任务这类无人在场的运行在询问模式下遇到花钱的一步不暂停等人:执行入口直接拒绝(`approval_unavailable`);遇到拨号、重置清空在机主的绑定渠道里问,没有渠道才拒绝;模型照实说没做成哪一步,别的照常做完,结果照常通知。
-  自主模式下 `ConfirmationGate` 不存在,`ConfirmDecision.judge` 里自主的提前返回排在「不对 Mika 自己动手」(`ownApp`)检查之前,所以这层保护在自主模式下不生效;询问时 Mika 不操作自己。
+- **先问的几步**:没有「自主模式」,每个任务都装 `confirmations = ConfirmationGate()`、`approvals = ApprovalSettings.ASK`(`RunToolStage`、`RunAgentStage`,子任务也一样),花钱的一步被拦成 `confirmation_required`,下单一类由模型调 `request_confirmation`(必须写出屏上的金额,写不出金额的申请直接退回、不交给用户),用户在对话页的卡片、悬浮胶囊的卡片或通知上回答(只同意这一次 / 不同意;工具声明要问、不花钱的(`Risk.taskWide`,含打电话、卸载、清数据;付款和只在付款时问的 `request_confirmation` 不给)另有「本次任务内都允许」(`ConfirmChoice.Task`):`ConfirmationGate` 记下这一类(`SameKind`:动作、App 或能力、对象,不含内容),本任务里同类的下一步 `ConfirmDecision` 直接放行(这时不另留一次性同意;拨号的对象是号码),任务开始和结束时随 `reset` 清掉),回答经 `TaskService` → `TaskRun.confirm` → `RunInbox` 交给循环。
+  以前设置里有「自主模式」开关(连付款也不问),已去掉;以前打开过的升级后也按先问(旧的 `approvals.json` 不再读)。core 里 `autonomous` 参数还在,只有电脑经 MCP 起的 `McpServer` 自己用。
+  定时任务这类无人在场的运行遇到花钱的一步不暂停等人:执行入口直接拒绝(`approval_unavailable`);遇到拨号、重置清空在机主的绑定渠道里问,没有渠道才拒绝;模型照实说没做成哪一步,别的照常做完,结果照常通知。电脑经 CLI / MCP 交来的任务,付款这一步永远不做(见「电脑连接」一节);子任务只读,花钱的一步一律拒绝。
 - **小应用**(`core/miniapp/MiniAppTools.kt`,除条件检查外的任务都装):`miniapp` 一组收着时只给入口 `miniapp_open`(列出用户的小应用),用到时展开 `miniapp_query`(只读 SQL)、`miniapp_run`(按清单里的动作写)、`miniapp_undo`(撤销一批写入)、`miniapp_save`(新建、改小应用,存成新版本);绑定了小应用的对话、话里提到某个小应用的名字、数据来源排的运行开局就展开(`MiniAppCapability.preload`)。
   前台对话和它派活开的子对话算同一个对话:小应用绑在建它的子对话上,同一个前台对话里后来开的子对话(「改一改」后用户说的话)也按绑定的对话开局(`MiniApps.boundInDesk`)。
   前台自己不调小应用工具,但每句回复前的背景里有用户的小应用(每个一行名字和用处,`MiniAppIndex.desk`、`MiniApps.deskIndex`,300 token 以内;登记每次读,清单按版本记住、同一版不重读,`DeskApps`),用户的话是冲着某个小应用来的(要记、要查、要改)就直接派活、在 note 里写明是哪个,不反问记到哪。
@@ -450,9 +446,10 @@ REST 和长连接都经 `NetProxy`。
   留着的网页不持有 CPU 锁。
   亮屏只经解锁流程(内置助手的唤醒键)做,不给任何界面加 turnScreenOn/showWhenLocked。
 - **进程中途被杀**:提醒重新送达(按编号去重);那次还没登记(账本里只剩派发前的交接记录)或只是排着队、一次都没开始执行的任务不当成结果不明,也不提示用户去核实,按原来的时段重新派发,当它还在排队(进程重启和任务服务销毁两条路一样,都由 `RunStore.interruptUnfinished` 统一留下这种运行;派不出去时按「未能启动」交代,窗口记 Failed,不留在进行中);其他已认领的窗口标为结果不明,在原对话里说明并通知「Mika 不会自动重复操作」。
-- **计划页**(`app/task/ui/PlansScreen.kt`):分「进行中」「已停用」两段,每条三行(做什么、重复规则与下次时间或状态、上次结果:跳过的分「条件未满足」「条件未变化」「冷却期内」,那次检查记下了值时一起显示),右边开关即暂停与恢复;点一行升起操作面板:看对话、执行记录、立即执行、编辑、复制为新计划、删除；右上角可以直接新建。
-  编辑器(`PlanEditorDialog`,草稿 `PlanDraft` 是唯一真源)不用打字:日期、钟点走选择器(`PlanTimePicker.kt`,12/24 小时制跟系统设置,上午/下午的写法和位置跟界面语言,钟点格式由 `PlanTimeFormat.timePattern` 从语言的短时间格式换算),每天/每周可加多个钟点,快捷时间从点下的那一刻算;时区选择(`PlanTimezonePicker.kt`)按界面语言显示城市名,本地化名字在后台建一次索引,可按城市、编号或偏移(「+8」「GMT+5:30」)搜;预览接下来三次。
-  「熄屏时运行」卡(`ScreenOffSetup.kt`,计划页底部和编辑器的任务模式里)只读列出精确闹钟、电池策略(受限 / 优化 / 不受限,跳系统标准设置页)和锁屏解锁就绪情况(判断与 `RunPhoneStage` 实际走的分流一致),解锁凭据在开了 `SecureFlagPolicy.SecureOn` 的对话框里用 `DeviceAccessSection` 设。
+- **定时任务页**(`app/task/ui/PlansScreen.kt`):不分段,两张卡:开着的(含正在跑的)在上,关着的和跑完没成功的一次性任务在下(分法见 `planSection`),拨开关只在原地变、不跳走。每条三行:做什么;什么时候(`planRepeatText`:「每天 08:00」「每 30 分钟」「今天 19:00 · 一次」,时区和手机不同才写);上次结果(今天、明天直接写;跳过的分「还没到条件」「条件未变化」「冷却期内」,那次检查记下了值时一起显示)。不标来源、不另写「下次」。点一行升起操作面板:看对话、执行记录、立即执行、编辑、复制一份、删除；右上角可以直接新建。
+  编辑器(`PlanEditorDialog`,草稿 `PlanDraft` 是唯一真源)不用打字:日期、钟点走选择器(`PlanTimePicker.kt`,12/24 小时制跟系统设置,上午/下午的写法和位置跟界面语言,钟点格式由 `PlanTimeFormat.timePattern` 从语言的短时间格式换算),每天/每周可加多个钟点,快捷时间从点下的那一刻算;时间下面一句写什么时候运行(几小时后);条件、运行时段(任意时间 / 自定义,自定义用钟点选择器、跟这条任务的时区;DeepSeek 半价时段不再给新任务选,以前设过的照旧显示和执行)、时区、空闲时再运行、允许直接拨打一个号码收在「更多选项」里,用过其中哪项打开时直接展开;编辑器里没有启用开关,新建和复制出来的都是开着的。时区选择(`PlanTimezonePicker.kt`)按界面语言显示城市名,本地化名字在后台建一次索引,可按城市、编号或偏移(「+8」「GMT+5:30」)搜。
+  熄屏、锁屏时能不能干活是所有任务的事,设置在 设置 › 手机操作 的「熄屏和锁屏时」一组(`ScreenOffSetup.kt`):锁屏时自动解锁(本机开关和锁屏凭据合成一行,开着时凭据状态写在副标题、点这一行存或换;`DeviceAccessSection` 只画行,凭据编辑框开了 `SecureFlagPolicy.SecureOn`);电池、精确闹钟是系统权限,在 设置 › 权限(`PermissionsScreen`,状态读在 `SystemPermissions`)里开,这一组只在电池受限、闹钟没开时出一行提示,点了跳到权限页那一行;安卓 12 以下手机操作用不了,这一组照样显示。
+  定时任务页底只在有要处理的项时出一行「熄屏时可能不准时 · N 项要处理」(精确闹钟没开、电池受限、解锁要补凭据或被停用;解锁判断与 `RunPhoneStage` 实际走的分流一致),点了经 `SettingsScreen` 的 `openPage` / `openFocus` 打开手机操作并亮出这一组。
 
 ## 11. 知识与技能
 
@@ -675,7 +672,7 @@ REST 和长连接都经 `NetProxy`。
   服务商删了历史还在,用记账时的名字加「（已删除）」。
   用途只作为存储的一个维度,界面上不分用途;用量页不显示价钱(任务的费用估算见下一条)。
   设置 › 模型 ›「Token 用量」进入独立页面(`Route.Usage`、`app/settings/ui/UsageScreen.kt`,没有下一层):时间(24 小时 / 7 天 / 30 天 / 90 天 / 自定义,下面一行写实际范围,自定义的带「改日期」)、总用量卡(始终是全部服务商:大数字、输入 / 输出 / 缓存命中 / 调用次数),然后三张图——「用量趋势」(按服务商叠起来的柱子,图例、两条虚线网格和右侧刻度,点一根看这一格的合计和各家用量)、「按服务商」横条排行(用量和占比,点一家选中、再点取消,选中时别家变淡、趋势图里别家淡到四分之一)、「按模型」横条排行(上面一排胶囊和服务商排行是同一个选择;选了只列这家的模型,横条是它服务商的颜色,占比按这一排算);页脚写没报用量的次数和「数字以服务商返回的为准」。
-- **费用估算**(`core/model/usage/Pricing.kt`):设置 › 任务运行 ›「费用」一组的「显示任务费用」打开(默认关)后,每个任务用 `RunCost` 按计价、模型和时段累计 token,收尾时按价目表估一个金额区间(`TaskCost`:最低、最高、币种、`partial`),记进运行记录的 `model_calls` 事件,对话里按 `ChatTokens.cost` 显示。
+- **费用估算**(`core/model/usage/Pricing.kt`):每个任务都用 `RunCost`(没有开关) 按计价、模型和时段累计 token,收尾时按价目表估一个金额区间(`TaskCost`:最低、最高、币种、`partial`),记进运行记录的 `model_calls` 事件;任务详情「更多详情」里按 `ChatTokens.cost` 写「费用」,算不出价格(没有价目表的服务商、价目表读不到)时不写这一行。每个任务不设 Token 预算,跑飞由 Mika 定的步数上限兜住。
   计价按服务商登记在 `Tariffs.all`(`Tariff`:只认官方接口地址、币种、计价时段、价目表来源),目前只有 DeepSeek(`DeepSeekTariff`,人民币,北京时间工作日高峰时段按两种价算区间);其他服务商的调用、没报用量的调用、价目表里没有的模型都记成没算进去(`partial`)。一次任务只按一种币种合计。
 
 ## 13. 运行记录
@@ -807,14 +804,7 @@ REST 和长连接都经 `NetProxy`。
 - **任务里用**:主动能力开着时,任务里能用 `notices_read` 查收到过的通知和各级归纳(通知原文加密存在本机最多两天)。不再自动把当日归纳带进任务开局(以前的「自动把今天的消息带进任务」已去掉),要用时由模型自己查。
 - **设置页**(`ProactiveScreen`):只放总开关和状态(没授权时一个「授权」按钮,内置助手能用就由它授权,不行打开系统页)、值得提醒(有没看的才出现)、读哪些 App、页尾一句。打开就用模型页选好的模型,不另外确认(`ProactiveRuntime` 开着时按当前模型生成 `TriageConsent`,请求回来对不上就不用);归纳出的话题、联系人和各级归纳不在界面上,由判定和 `notices_read` 用;关掉开关时 `LearnRunner.clearAll` 一起删。敏感类推断不做;每日 Token 上限由 Mika 定(`FeatureFlags.proactiveDailyTokenBudget`,以前改过的也按默认);诊断在开发者选项(`ProactiveDiagScreen`)。
 
-## 22. 流程
-
-流程(`app/workflow/`,入口在对话「＋」和侧栏 › 常用任务)把几步固定的事存成模板(`WorkflowTemplate`,每步一句说明),用一段输入开始一次执行(`WorkflowRun`)。
-
-- **执行**(`WorkflowRuntime`):每一步作为一件任务交给 `TaskService`,在自己的对话里跑,提示里带这一步的说明、输入和上一步的结果;一步办完才派下一步。办不成或要用户处理时停下待确认,用户看过执行对话后可以重试这一步、填写已有结果或继续;也可以「此步完成后暂停」。
-- **存储**(`WorkflowStore`):模板和执行记在一份明文文件里(随系统备份带走),先写盘再派单。进程中途没了,正在跑的那一步不重放,标成中断等用户决定。
-
-## 23. 插件
+## 22. 插件
 
 插件是一个本地 zip 包,在设置 › 高级 ›「扩展」里的「插件」页用系统文件选择器选取安装(`app/plugin/`,页面 `plugin/ui/PluginsScreen.kt`);没有在线市场或网址安装。
 
@@ -826,12 +816,12 @@ REST 和长连接都经 `NetProxy`。
 - **安装时告知**(`PluginDisclosure`):插件带工具或会改写提示词时,装好后弹窗写明它会得到哪些工具、风险等级、会不会改提示词,并说明脚本以 Mika 的身份运行、能读到对话、记忆和模型密钥,也能改动 Mika 的数据和设置。只带技能的插件是纯文字,插件页的空状态说明同样分开讲这两种。
 - 官方插件在仓库的 `plugins/`,给插件作者看的示例在 `plugins/examples/`。
 
-## 24. 个人助手(已退役)
+## 23. 个人助手(已退役)
 
 个人助手曾是一条单独的长期主对话,能派任务、改任务、记事;主对话的前台做成同样的事以后它就退役了,代码已删除。
 用过的人的历史不丢:启动时 `app/chat/PersonalHistoryImport.kt` 把旧的 `files/personal/main-v1.json` 搬成侧栏里一条普通对话(编号 `personal-main`,标题「个人助手」),每句用户的话一轮、后面的回复接在回答里,搬完删掉整个 `files/personal/`(含回放画面);已经搬过就不再覆盖,恢复旧备份带回来的旧文件也照此处理。
 
-## 25. 备份
+## 24. 备份
 
 设置 › 备份与数据里的备份(`app/backup/`,页面 `backup/ui/BackupScreen.kt`)把 App 数据导出成一个 zip、再从 zip 导入,用户说明见 [备份、导出与导入](../backup-export-import.md)。
 
@@ -839,7 +829,7 @@ REST 和长连接都经 `NetProxy`。
 - **内容**:遍历整个 `filesDir` 和 `shared_prefs`;不带沙箱、文件库附件、语音包、通话录音、运行截图和个人助手的回放(太大或换机无用,语音包恢复后重新下载)。
   用安卓密钥库加密的文件(各渠道的账号、MCP 访问令牌、远程网关配对、设备解锁凭据、外部 MCP 服务器密钥、代理设置、环境变量等)导出时解成明文,导入时先完整校验、再用新安装的密钥重新加密。
 - **安卓系统备份**:`allowBackup` 打开,规则在 `res/xml/data_extraction_rules.xml`(安卓 12 起)和 `res/xml/backup_rules.xml`(安卓 11 及以下),两份同一个清单。
-  不是秘密的数据明文存、随云备份和换机迁移带走;以前也加密的那几份(工作流、清单、记忆、画像、任务摘要、话题、联系人、归纳、通话记录、人设、模板、规则)登记在 `PlainData`,
+  不是秘密的数据明文存、随云备份和换机迁移带走;以前也加密的那几份(记忆、画像、任务摘要、话题、联系人、归纳、通话记录、人设、模板、规则)登记在 `PlainData`,
   存储拿 `PlainData.codec(旧别名)` 当 `KeyCipher`:写明文,读时先按旧密钥解一次;启动时 `PlainData.migrate` 把旧密文改写成明文、删掉旧密钥。应用内备份按别名取 `PlainData.cipher`,这几份进出都是明文。
   排除:密钥库加密的秘密(换机解不开)、通知原文、通话录音、沙箱、语音包、文件库附件、WebView 数据;云备份另不带 `runs/`(大小上限)。
 - **导入**:比当前版本新的 App 导出的备份拒绝导入;导出前把各小应用库写回主文件,导入后重新排定时任务的闹钟,并恢复界面语言;导入完成后重启 App。

@@ -141,9 +141,6 @@ internal fun TaskService.acceptChannel(run: TaskRun) {
 internal fun TaskService.cancelQueued(run: TaskRun) {
     run.handoffUnconsumed(cancelled = true)
     run.mcpExternalId?.let { (application as com.wangzan101.mika.MikaApp).remoteTasks.ended(it, TaskState.Cancelled, run.steers.value, run.runId.value, run.sharedFiles.value) }
-    run.workflowAttemptId?.let { attempt ->
-        (application as com.wangzan101.mika.MikaApp).workflowInterrupted(attempt)
-    }
     run.triggerWindowKey?.let { key ->
         TriggerRuntime.actionFailed(this, key, Conversation.CANCELLED_OUTCOME)
     }

@@ -86,6 +86,12 @@ class ImageModelSettingsTest {
         assertTrue(compat.canGenerateImages())
         assertFalse(anthropic.canGenerateImages())
         assertEquals(ImageProtocol.OpenAiImages, compat.imageProtocol())
+        // 认得出是哪一家时照服务商表:接口一样是 OpenAI 兼容,只能聊天的不算能出图
+        val deepSeek = store.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com", null, listOf(ListedModel("deepseek-chat")))
+        val gemini = store.connect("Gemini", ProviderConfig.Kind.Gemini, "https://generativelanguage.googleapis.com", null, listOf(ListedModel("g")))
+        assertFalse(deepSeek.canGenerateImages())
+        assertTrue(gemini.canGenerateImages())
+        assertEquals(ImageProtocol.GeminiImage, gemini.imageProtocol())
 
         val settings = ImageModelSettings(MemoryPrefs())
         settings.setChoice(ImageChoice(compat.id, "image-model", ImageProtocol.OpenAiImages))

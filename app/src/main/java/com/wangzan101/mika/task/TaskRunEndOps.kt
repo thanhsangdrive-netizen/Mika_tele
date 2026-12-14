@@ -98,12 +98,6 @@ internal fun TaskService.onRunEnded(run: TaskRun, store: ConversationStore) {
             taskState._busy.value = false
             return
         }
-        if (workflowStarts.get() > 0) {
-            foreground = null
-            taskState._busy.value = false
-            keepForeground()
-            return
-        }
         stopForeground(STOP_FOREGROUND_REMOVE)
         // 先取编号再放开:放开之后才到的新任务会带来更新的编号,这里的 stopSelf 就不会把它停掉
         val id = lastStartId
@@ -140,7 +134,7 @@ internal fun TaskService.onKeptPage(page: com.wangzan101.mika.cap.web.KeptPage?)
             return
         }
         nm.cancel(ID_KEPT)
-        if (!idle || taskState._busy.value || workflowStarts.get() > 0) return
+        if (!idle || taskState._busy.value) return
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf(lastStartId)
     }

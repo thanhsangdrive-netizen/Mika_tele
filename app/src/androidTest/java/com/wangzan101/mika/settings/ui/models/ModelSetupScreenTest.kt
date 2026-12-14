@@ -232,8 +232,9 @@ class ModelSetupScreenTest {
         compose.onNodeWithTag("voice-hub-stt").performScrollTo().performClick()
         compose.onNodeWithTag("voice-hub-tts").performScrollTo().performClick()
         compose.onNodeWithTag("voice-hub-call-mode").performScrollTo().performClick()
-        compose.onNodeWithTag("voice-hub-services").performScrollTo().performClick()
-        assertEquals(listOf("stt", "tts", "callMode", "services"), calls)
+        // 语音账号在「服务商」里管,模型页不再单列「语音服务」
+        compose.onNodeWithTag("voice-hub-services").assertDoesNotExist()
+        assertEquals(listOf("stt", "tts", "callMode"), calls)
     }
 
     @Test fun voiceSettingsShowsSavedChoiceWithoutModelList() {

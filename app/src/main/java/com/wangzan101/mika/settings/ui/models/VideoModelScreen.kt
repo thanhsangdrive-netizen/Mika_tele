@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
  * 和语音转写、声音模型一样不在 [com.wangzan101.mika.core.model.ModelRole] 里。
  */
 @Composable
-fun VideoModelScreen(store: ProviderStore, onBack: () -> Unit) {
+fun VideoModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {
     val context = LocalContext.current
     val settings = remember { VideoSettings.get(context) }
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -60,12 +60,15 @@ fun VideoModelScreen(store: ProviderStore, onBack: () -> Unit) {
         BackHandler { adding = false }
         AddVideoServicePage(settings, onDone = { adding = false })
     } else {
-        VideoModelPage(store, settings, onAdd = { adding = true }, onBack = onBack)
+        VideoModelPage(store, settings, onAdd = { adding = true }, onBack = onBack, onAsk = onAsk)
     }
 }
 
 @Composable
-private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onAdd: () -> Unit, onBack: () -> Unit) {
+private fun VideoModelPage(
+    store: ProviderStore, settings: VideoSettings, onAdd: () -> Unit, onBack: () -> Unit,
+    onAsk: (VendorDirectoryRequest.Ask) -> Unit,
+) {
     val state by settings.state.collectAsState()
     val providers by store.providers.collectAsState()
     val scope = rememberCoroutineScope()
@@ -112,6 +115,7 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onAdd:
                 onClick = onAdd, modifier = Modifier.testTag("video-add-service"),
             ) { RowChevron() }
         }
+        if (choice == null) UnconnectedVendors(com.wangzan101.mika.settings.Ability.Video, providers, onAsk)
 
         if (target != null && choice != null) {
             GroupCard(Modifier.padding(top = 12.dp)) {

@@ -49,8 +49,6 @@ import com.wangzan101.mika.memory.AppLearningActions
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.record.DetailedTraces
 import com.wangzan101.mika.knowledge.FileRouteStore
-import com.wangzan101.mika.settings.ApprovalControl
-import com.wangzan101.mika.settings.ApprovalStore
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.proactiveTarget
@@ -107,17 +105,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val detailedTraces by lazy { DetailedTraces(this) }
 
     val remoteTasks by lazy { RemoteTaskHub(this) }
-    internal fun workflowInterrupted(attemptId: String) {
-        scope.launch(Dispatchers.IO) { workflows.complete(attemptId, false, "", "interrupted") }
-    }
-    val workflows by lazy {
-        com.wangzan101.mika.workflow.WorkflowRuntime(
-            com.wangzan101.mika.workflow.WorkflowStore(
-                java.io.File(filesDir, com.wangzan101.mika.workflow.WorkflowStore.FILE),
-                com.wangzan101.mika.backup.PlainData.codec("mika-workflows"),
-            ),
-        ) { dispatch -> TaskService.startWorkflow(this, dispatch.attemptId) }
-    }
 
 
     /** 通话功能：设置页负责开关与凭证；CallRuntime 是本地状态与实时语音的宿主，AndroidPhoneCallPort 是交给模型的工具入口。 */
@@ -423,7 +410,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val userScreens: com.wangzan101.mika.chat.UserScreenFiles by lazy { com.wangzan101.mika.chat.UserScreenFiles(this) }
 
     /** 全局的询问 / 自主:整个进程一份,设置页和各任务共用。 */
-    val approvals: ApprovalStore by lazy { ApprovalStore(java.io.File(filesDir, "approvals.json")) }
 
     val appAccess: com.wangzan101.mika.settings.AppAccessStore by lazy {
         com.wangzan101.mika.settings.AppAccessStore(java.io.File(filesDir, "app-access.json"))
@@ -455,15 +441,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         com.wangzan101.mika.settings.RecommendedTaskStore(java.io.File(filesDir, com.wangzan101.mika.settings.RecommendedTaskStore.FILE))
     }
 
-    val savedChecklists by lazy {
-        com.wangzan101.mika.chat.SavedChecklistStore(
-            java.io.File(filesDir, com.wangzan101.mika.chat.SavedChecklistStore.FILE),
-            com.wangzan101.mika.backup.PlainData.codec("mika-saved-checklists"),
-        )
-    }
-
     /** 全局的询问 / 自主和各任务自己的那一份;开发者选项里的「自主模式」经它改。 */
-    val approvalControl: ApprovalControl by lazy { ApprovalControl(approvals) }
 
     /** 各 Run 的队列与展示状态跟 App 进程走，Service 重建时继续使用同一份。 */
     val taskState: TaskCenterState by lazy {

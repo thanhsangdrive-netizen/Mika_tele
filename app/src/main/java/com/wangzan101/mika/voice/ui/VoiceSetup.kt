@@ -354,7 +354,6 @@ internal fun VoiceHubSection(
     onStt: () -> Unit,
     onTts: () -> Unit,
     onCallMode: () -> Unit,
-    onServices: () -> Unit,
 ) {
     val selections = snapshot.selections
     val sttLine = when (val stt = selections.stt) {
@@ -364,13 +363,8 @@ internal fun VoiceHubSection(
     }
     val ttsName = snapshot.nameOf(selections.tts)
     val realtimeName = snapshot.nameOf(selections.realtime)
+    // 语音的账号(语音服务)和其他服务商一起在「服务商」里管,这里只选用途
     GroupLabel(stringResource(R.string.voice_hub_group))
-    // 语音服务是下面三项的来源账号:先接入才有得选,单独一张卡放在最上面
-    GroupCard {
-        ListRow(MikaIcons.Cloud, stringResource(R.string.voice_hub_services),
-            stringResource(R.string.voice_hub_services_sub, voiceServiceCount(snapshot, providers)),
-            first = true, onClick = onServices, modifier = Modifier.testTag("voice-hub-services")) { RowChevron() }
-    }
     GroupCard(Modifier.testTag("voice-hub"), note = stringResource(R.string.voice_hub_footer)) {
         ListRow(MikaIcons.Mic, stringResource(R.string.voice_hub_stt), sttLine, first = true, onClick = onStt,
             modifier = Modifier.testTag("voice-hub-stt")) { RowChevron() }

@@ -11,10 +11,9 @@
     <string name="settings_model">Modelo</string>
     <string name="settings_not_set">Não definido</string>
     <string name="settings_phone_ops">Controle do celular</string>
-    <string name="settings_during_work">Execução de tarefas</string>
     <string name="settings_saved_data">Dados salvos</string>
     <string name="settings_advanced">Avançado</string>
-    <string name="settings_sandbox">Arquivos e ambiente de computação</string>
+    <string name="settings_sandbox">Ambiente de execução</string>
     <string name="settings_developer">Opções do desenvolvedor</string>
     <string name="settings_about">Sobre o Mika</string>
     <string name="pill_unsupported">Não compatível</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Serviço de acessibilidade</string>
     <string name="settings_pace">Ritmo de operação</string>
+    <string name="settings_pace_all_apps">Todos os apps</string>
     <string name="settings_pace_fast">Rápido (recomendado)</string>
     <string name="settings_pace_fast_short">Rápido</string>
     <string name="settings_pace_fast_detail">Sem pausa entre passos</string>
@@ -42,11 +42,6 @@
     <string name="settings_pace_per_app_others">Outros apps · seguem o ritmo geral (%1$s)</string>
     <string name="settings_pace_follow_global">Ritmo geral</string>
     <string name="settings_pace_follow_global_now">Ritmo geral (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="one">%1$d</item>
-        <item quantity="many">%1$d</item>
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">Cápsula flutuante</string>
     <string name="capsule_settings_sub">Veja o andamento das tarefas na tela enquanto usa outros apps</string>
     <string name="capsule_settings_background">Alguns celulares fecham apps em segundo plano. Se a cápsula sumir, permita que o Mika rode em segundo plano e inicie automaticamente nas configurações do sistema do seu celular.</string>
@@ -200,9 +195,6 @@
     <string name="mcp_custom_timeout">Tempo limite de conexão (segundos)</string>
     <string name="mcp_custom_preview">Comprimento da prévia do resultado</string>
     <string name="mcp_custom_budget">Orçamento de custo por tarefa</string>
-    <string name="settings_show_task_cost">Mostrar custo da tarefa</string>
-    <string name="settings_task_token_budget">Orçamento de tokens por tarefa</string>
-    <string name="settings_task_token_budget_sub">Somente os tokens de entrada e saída informados pelo provedor contam. Ao atingir o orçamento, nenhuma nova solicitação é feita. Uma solicitação em andamento pode excedê-lo; chamadas sem uso informado contam como 0.</string>
     <string name="settings_token_budget_unlimited">Sem limite</string>
     <string name="settings_token_budget_custom">Orçamento de tokens personalizado</string>
     <string name="settings_token_budget_apply">Usar</string>
@@ -220,7 +212,6 @@
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
     <string name="settings_splash_skip">Pular anúncios de abertura</string>
     <string name="settings_splash_skip_sub">Quando você abre um app, o Mika toca em «Pular»</string>
-    <string name="settings_work_group_pocket">No bolso</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d item</item>
         <item quantity="many">%1$d itens</item>
@@ -235,4 +226,6 @@
     <string name="mcp_servers_added">Adicionados · %1$d</string>
     <string name="mcp_catalog_section">Diretório de serviços · %1$d</string>
     <string name="mcp_catalog_added">Adicionado</string>
+    <string name="settings_sandbox_sub">Onde o Mika processa arquivos e executa scripts</string>
+    <string name="settings_sandbox_aliases">sandbox ambiente de computação</string>
 </resources>

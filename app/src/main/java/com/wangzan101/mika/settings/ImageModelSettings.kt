@@ -26,7 +26,27 @@ enum class ImageProtocol(val wire: String) {
     OpenAiImages("openai-images"),
 
     /** Gemini 图像模型：generateContent + responseModalities。 */
-    GeminiImage("gemini-image");
+    GeminiImage("gemini-image"),
+
+    /** 各家自己写法的出图接口,见 [com.wangzan101.mika.core.model.ImageDialect]。 */
+    DashScope("dashscope-image"),
+    Seedream("ark-seedream"),
+    Zhipu("zhipu-images"),
+    SiliconFlow("siliconflow-images"),
+    MiniMax("minimax-image"),
+    Xai("xai-images");
+
+    /** 不是 OpenAI / Gemini 的那几种,由 [com.wangzan101.mika.core.model.VendorImageModel] 发。 */
+    val dialect: com.wangzan101.mika.core.model.ImageDialect?
+        get() = when (this) {
+            OpenAiImages, GeminiImage -> null
+            DashScope -> com.wangzan101.mika.core.model.ImageDialect.DashScope
+            Seedream -> com.wangzan101.mika.core.model.ImageDialect.Seedream
+            Zhipu -> com.wangzan101.mika.core.model.ImageDialect.Zhipu
+            SiliconFlow -> com.wangzan101.mika.core.model.ImageDialect.SiliconFlow
+            MiniMax -> com.wangzan101.mika.core.model.ImageDialect.MiniMax
+            Xai -> com.wangzan101.mika.core.model.ImageDialect.Xai
+        }
 
     companion object {
         fun of(wire: String?): ImageProtocol? = entries.firstOrNull { it.wire == wire }
@@ -90,12 +110,13 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
     /** 这次选的服务/模型能做什么：按接口给，改图一直提供。 */
     fun capabilities(): ImageCapabilities? {
         val choice = _state.value.choice ?: return null
+        choice.protocol.dialect?.let { return it.capabilities(choice.model) }
         return when (choice.protocol) {
             ImageProtocol.OpenAiImages -> ImageCapabilities(
                 supportsEdit = true, maxReferences = 4, maxCount = 4,
                 aspects = setOf(ImageAspect.Square, ImageAspect.Portrait, ImageAspect.Landscape),
             )
-            ImageProtocol.GeminiImage -> ImageCapabilities(
+            else -> ImageCapabilities(
                 supportsEdit = true, maxReferences = 4, maxCount = 4,
                 aspects = ImageAspect.entries.toSet(),
             )

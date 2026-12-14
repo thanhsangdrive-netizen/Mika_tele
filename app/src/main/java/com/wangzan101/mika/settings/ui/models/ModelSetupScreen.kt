@@ -135,6 +135,34 @@ fun ModelSetupScreen(
     var openDecision by rememberSaveable { mutableStateOf(false) }
     var fallbacksOpen by rememberSaveable { mutableStateOf(false) }
     var showProviders by rememberSaveable { mutableStateOf(false) }
+    // 「添加服务商」目录:开着时是哪一样的筛选;从目录点进填 Key 表单时只给这一家的预设
+    var directory by rememberSaveable { mutableStateOf<VendorFilter?>(null) }
+    var formOnly by rememberSaveable { mutableStateOf<List<String>?>(null) }
+    // 别的页(图片、视频)要求打开目录并筛好:直接到服务商页的目录
+    val requested by VendorDirectoryRequest.pending.collectAsState()
+    LaunchedEffect(requested) {
+        val ask = requested ?: return@LaunchedEffect
+        VendorDirectoryRequest.pending.value = null
+        if (onOpenImage == null) return@LaunchedEffect
+        showProviders = true
+        val v = com.wangzan101.mika.settings.Vendors.byId(ask.vendor)
+        if (v != null && v.presets.isNotEmpty()) {
+            formOnly = v.presets
+            vm.selectPreset(v.presets.first())
+            vm.openForm()
+        } else directory = VendorFilter.of(ask.ability)
+    }
+    // 从目录添加成功(服务商多了一家):收起目录,回到服务商列表看新加的这家
+    var providerCount by remember { mutableStateOf(ui.providers.size) }
+    LaunchedEffect(ui.providers.size) {
+        // 填 Key 页存好后留着看结果,那时不收(看完点「完成」再收)
+        if (ui.providers.size > providerCount && !ui.formOpen) directory = null
+        providerCount = ui.providers.size
+    }
+    // 表单关上(存好或返回)时忘掉「只给这一家」
+    var formWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(ui.formOpen) { if (formWasOpen && !ui.formOpen) formOnly = null; formWasOpen = ui.formOpen }
+    val searchSettings = remember { if (onOpenWebSearch != null) com.wangzan101.mika.settings.WebSearchSettings.get(context) else null }
     // 「高级设置」开着时,从它进去的各页返回落回它
     var advancedOpen by rememberSaveable { mutableStateOf(false) }
     // 账号登录的面板:在添加表单和服务商详情里都能打开,登录中关掉也不打断登录
@@ -191,6 +219,7 @@ fun ModelSetupScreen(
         groupsOpen -> ModelSubPage.Groups
         provider != null && allModels -> ModelSubPage.AllModels(provider.id, showProviders)
         provider != null -> ModelSubPage.Detail(provider.id, showProviders)
+        directory != null -> ModelSubPage.Directory
         showProviders -> ModelSubPage.Providers
         pickingFallbackSlot != null -> ModelSubPage.FallbackPick(pickingFallbackRole ?: ModelRole.Main, pickingFallbackSlot!!, fallbacksOpen)
         fallbacksOpen -> ModelSubPage.Fallbacks
@@ -198,18 +227,30 @@ fun ModelSetupScreen(
         advancedOpen -> ModelSubPage.Advanced
         else -> ModelSubPage.Main
     }
-    val subPage = if (ui.formOpen) ModelSubPage.AddProvider(origin.depth + 1) else origin
+    // 「只给哪几个预设」跟着页面走:表单关上时会清掉,滑出去的那一页照着自己的画完
+    val subPage = if (ui.formOpen) ModelSubPage.AddProvider(origin.depth + 1, formOnly) else origin
     // 换页动画期间旧页还在渲染:服务商刚删掉时详情页也能从缓存里拿到数据画完退出
     var heldProviders by remember { mutableStateOf(ui.providers) }
     if (ui.providers.isNotEmpty()) heldProviders = ui.providers
+    // 填 Key 页同理:返回时表单马上清空,滑出的那几帧用关上前最后的样子,不闪出别的表单
+    var heldUi by remember { mutableStateOf(ui) }
+    if (ui.formOpen) heldUi = ui
     // 子页的滚动位置等:返回到上一层时原样恢复,退出的子页丢掉(规则见 PageStates)
     val pageStates = rememberPageStates()
     NavSlide(subPage, depth = { it.depth }, states = pageStates) { page ->
     when (page) {
         is ModelSubPage.AddProvider -> {
-            BackHandler(onBack = vm::closeForm)
-            Page(ModelsCopy.ADD_PROVIDER, onBack = vm::closeForm) {
-                AddProviderForm(ui, actions, standalone = true)
+            val shown = if (ui.formOpen) ui else heldUi
+            // 存好看完结果再关:目录也一起收起,回到服务商列表看新加的这家
+            val close = { if (ui.saved != null) directory = null; vm.closeForm() }
+            BackHandler(onBack = close)
+            // 从目录点了某一家进来:标题写这一家;这家的几个预设都是固定地址时用单家的填 Key 页
+            val vendor = page.only?.firstOrNull()?.let { com.wangzan101.mika.settings.Vendors.byPreset(it) }
+            val single = vendor?.takeIf { v -> v.presets == page.only && v.presets.none { AddForm.presetFor(it).let { p -> p.selfHosted || p.urlEditable } } }
+            Page(vendor?.name ?: ModelsCopy.ADD_PROVIDER, onBack = close) {
+                if (single != null) VendorKeyForm(shown, actions, single, VendorFormActions(
+                    useCustomUrl = vm::useCustomUrl, testAndSave = { vm.testAndSave(stay = true) }, done = close,
+                )) else AddProviderForm(shown, actions, standalone = true, only = page.only)
             }
         }
         is ModelSubPage.Decision -> JevSettingsScreen(remember { DecisionSettings.get(context) }, onBack = { openDecision = false })
@@ -291,10 +332,39 @@ fun ModelSetupScreen(
                 onSetContext = vm::setModelContext,
             )
         }
+        is ModelSubPage.Directory -> {
+            BackHandler { directory = null }
+            val added = AddedVendors(ui.providers, liveVoiceCatalog, remember(ui.providers) { searchSettings?.get() })
+            fun form(only: List<String>?, preset: String?) {
+                formOnly = only
+                preset?.let(vm::selectPreset)
+                // 目录留着:填 Key 页返回落回目录;存好了(服务商多了一家)再收起
+                vm.openForm()
+            }
+            Page(ModelsCopy.ADD_PROVIDER, onBack = { directory = null }) {
+                VendorDirectoryContent(added, directory ?: VendorFilter.All, VendorDirectoryActions(
+                    pick = { v ->
+                        when {
+                            v.presets.isNotEmpty() -> form(v.presets, v.presets.first())
+                            v.voice != null -> { directory = null; onOpenVoiceCatalog?.invoke() }
+                            v.search != null -> { directory = null; onOpenWebSearch?.invoke() }
+                            // 只做视频的(可灵):在视频页填地址和 Key
+                            else -> { directory = null; onOpenVideo?.invoke() }
+                        }
+                    },
+                    signIn = { form(null, null) },
+                    local = { form(listOf("Ollama", "LM Studio"), "Ollama") },
+                    custom = { form(listOf(com.wangzan101.mika.settings.ProviderPresets.custom.label), com.wangzan101.mika.settings.ProviderPresets.custom.label) },
+                ))
+            }
+        }
         is ModelSubPage.Providers -> {
             BackHandler { showProviders = false }
             Page(ModelsCopy.PROVIDERS, onBack = { showProviders = false }) {
-                ProvidersSection(ui, actions)
+                if (onOpenImage != null && ui.providers.isNotEmpty()) {
+                    val added = AddedVendors(ui.providers, liveVoiceCatalog, remember(ui.providers) { searchSettings?.get() })
+                    VendorProvidersSection(ui, actions, added, openDirectory = { directory = VendorFilter.All })
+                } else ProvidersSection(ui, actions)
                 // 各服务商的当前额度跟着服务商走,不放在 Token 用量页
                 UsageAllowanceCard(ui.providers, store, onOpenUrl = { openInBrowser(context, it) })
             }
@@ -393,10 +463,12 @@ private sealed class ModelSubPage(val depth: Int) {
     data object Advanced : ModelSubPage(1)
     data object Decision : ModelSubPage(2)
     data object Providers : ModelSubPage(1)
+    /** 「添加服务商」目录,从服务商页进。 */
+    data object Directory : ModelSubPage(2)
     data object Groups : ModelSubPage(2)
     /** id 为空串表示新建组。 */
     data class GroupEdit(val id: String) : ModelSubPage(3)
-    data class AddProvider(val level: Int) : ModelSubPage(level)
+    data class AddProvider(val level: Int, val only: List<String>? = null) : ModelSubPage(level)
     data class Detail(val id: String, val fromProviders: Boolean) : ModelSubPage(if (fromProviders) 2 else 1)
     data class AllModels(val id: String, val fromProviders: Boolean) : ModelSubPage(if (fromProviders) 3 else 2)
     /** 「备用模型」:各用途的故障转移链。 */
@@ -522,7 +594,7 @@ fun ModelSetupContent(
                         VoiceHubSection(
                             voiceCatalog, ui.providers, readAloudOn,
                             onStt = actions.openSpeech!!, onTts = actions.openVoice!!,
-                            onCallMode = actions.openCallMode!!, onServices = actions.openVoiceCatalog!!,
+                            onCallMode = actions.openCallMode!!,
                         )
                     } else {
                         RolesSection(ui, onPick, actions.openVoice, voiceChoice)

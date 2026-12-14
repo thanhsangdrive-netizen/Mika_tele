@@ -6,7 +6,7 @@
     <string name="voice_hub_realtime">Cuộc gọi thoại</string>
     <string name="voice_hub_services">Dịch vụ giọng nói</string>
     <string name="voice_hub_services_sub">%1$d khả dụng</string>
-    <string name="voice_hub_footer">Chọn ai làm từng việc. Dịch vụ giọng nói là các tài khoản mà những lựa chọn này lấy từ đó.</string>
+    <string name="voice_hub_footer">Chọn ai làm từng việc. Tài khoản giọng nói được thêm trong Nhà cung cấp.</string>
     <string name="voice_hub_setup">Thiết lập</string>
     <string name="voice_hub_off">Tắt</string>
     <string name="voice_hub_none">Chưa chọn</string>

@@ -6,7 +6,7 @@
     <string name="voice_hub_realtime">Voice call</string>
     <string name="voice_hub_services">Voice services</string>
     <string name="voice_hub_services_sub">%1$d available</string>
-    <string name="voice_hub_footer">Pick who does each job. Voice services are the accounts these choices come from.</string>
+    <string name="voice_hub_footer">Pick who does each job. Voice accounts are added under Providers.</string>
     <string name="voice_hub_setup">Set up</string>
     <string name="voice_hub_off">Off</string>
     <string name="voice_hub_none">Not chosen</string>

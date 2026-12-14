@@ -6,7 +6,7 @@
     <string name="voice_hub_realtime">Голосовой звонок</string>
     <string name="voice_hub_services">Голосовые сервисы</string>
     <string name="voice_hub_services_sub">Доступно: %1$d</string>
-    <string name="voice_hub_footer">Выберите, кто выполняет каждую задачу. Голосовые сервисы — это аккаунты, из которых берутся варианты.</string>
+    <string name="voice_hub_footer">Выберите, кто выполняет каждую задачу. Голосовые аккаунты добавляются в разделе «Провайдеры».</string>
     <string name="voice_hub_setup">Настроить</string>
     <string name="voice_hub_off">Выключено</string>
     <string name="voice_hub_none">Не выбрано</string>
