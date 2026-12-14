@@ -33,8 +33,9 @@ internal inline fun ShellService.injectPairTo(down: InputEvent, up: InputEvent, 
 
 @SuppressLint("PrivateApi")
 internal fun ShellService.inject(event: InputEvent, displayId: Int, waitForFinish: Boolean = false): Boolean = try {
-    awake.beforeUse(displayId)
-    event.javaClass.getMethod("setDisplayId", Int::class.java).invoke(event, displayId)
+    if (displayId != Display.DEFAULT_DISPLAY) awake.beforeUse(displayId)
+    runCatching { event.javaClass.getMethod("setDisplayId", Int::class.java).invoke(event, displayId) }
+        .onFailure { if (displayId != Display.DEFAULT_DISPLAY) throw it }
     val manager = inputManager()
     (manager.javaClass.getMethod("injectInputEvent", InputEvent::class.java, Int::class.java)
         .invoke(manager, event, injectMode(event is KeyEvent, waitForFinish)) as Boolean)
@@ -116,7 +117,8 @@ internal fun ShellService.sendKey(displayId: Int, keyCode: Int): Boolean {
 
 /** 最后一级:`input keyevent` 子进程。它同样要 INJECT_EVENTS,被拒时输出里带 SecurityException。 */
 internal fun ShellService.inputKeyevent(displayId: Int, keyCode: Int): Boolean {
-    val (code, output) = sh("input", "-d", "$displayId", "keyevent", "$keyCode")
+    val (code, output) = if (displayId == Display.DEFAULT_DISPLAY) sh("input", "keyevent", "$keyCode")
+    else sh("input", "-d", "$displayId", "keyevent", "$keyCode")
     // 有的版本被拒时退出码仍是 0,先看输出
     if (output.contains("SecurityException") || output.contains("INJECT_EVENTS")) {
         keyInjectResult = KeyInjection.DENIED
@@ -197,7 +199,10 @@ internal fun ShellService.sendTap(displayId: Int, x: Int, y: Int): Boolean {
     return try {
         down.source = InputDevice.SOURCE_TOUCHSCREEN
         up.source = InputDevice.SOURCE_TOUCHSCREEN
-        injectPair(down, up, displayId) { exec("input", "-d", "$displayId", "tap", "$x", "$y") == 0 }
+        injectPair(down, up, displayId) {
+            if (displayId == Display.DEFAULT_DISPLAY) exec("input", "tap", "$x", "$y") == 0
+            else exec("input", "-d", "$displayId", "tap", "$x", "$y") == 0
+        }
     } finally {
         down.recycle()
         up.recycle()

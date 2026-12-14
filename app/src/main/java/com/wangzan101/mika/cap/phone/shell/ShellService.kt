@@ -88,9 +88,10 @@ class ShellService(
         Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!!
     }
 
-    /** IActivityTaskManager.startActivityAsUser 的 12 参数版本;查一次留着(Binder 类的方法有上百个)。查不到时每次用都抛,调用方退回别的路。 */
+    /** IActivityTaskManager.startActivityAsUser（API 30+ 为 12 参数，API 29 为 11 参数无 callingFeatureId）。 */
     internal val startActivityAsUser: Method by lazy {
-        taskManager.javaClass.methods.first { it.name == "startActivityAsUser" && it.parameterTypes.size == 12 }
+        taskManager.javaClass.methods.firstOrNull { it.name == "startActivityAsUser" && it.parameterTypes.size == 12 }
+            ?: taskManager.javaClass.methods.first { it.name == "startActivityAsUser" && it.parameterTypes.size == 11 }
     }
 
     override fun createDisplay(surface: Surface, width: Int, height: Int, dpi: Int): Int = try {

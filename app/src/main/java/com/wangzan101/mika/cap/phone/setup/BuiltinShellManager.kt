@@ -175,13 +175,15 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         root.refresh()
         refreshShizukuAsync()
         val e = engine
-        // 无线调试一打开就试着连回去;关掉时状态马上变成「无线调试已关」
-        app.contentResolver.registerContentObserver(
-            DeveloperSettings.wirelessDebuggingUri, false,
-            object : ContentObserver(Handler(Looper.getMainLooper())) {
-                override fun onChange(selfChange: Boolean) = e.wirelessDebuggingChanged()
-            },
-        )
+        // 无线调试一打开就试着连回去;关掉时状态马上变成「无线调试已关」（仅安卓 11+ 有无线调试）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            app.contentResolver.registerContentObserver(
+                DeveloperSettings.wirelessDebuggingUri, false,
+                object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) = e.wirelessDebuggingChanged()
+                },
+            )
+        }
         // 卡在「没有 Wi-Fi」或无线调试关着时,一连上任意 Wi-Fi(不用能上网)就再试
         runCatching {
             app.getSystemService(ConnectivityManager::class.java).registerNetworkCallback(
@@ -217,7 +219,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
             override fun save(port: Int) { prefs.edit().putInt("port", port).apply() }
         }
 
-        override fun paired() = Build.VERSION.SDK_INT >= MIN_SDK && prefs.getBoolean("paired", false)
+        override fun paired() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && prefs.getBoolean("paired", false)
 
         override fun setPaired(paired: Boolean) {
             prefs.edit().putBoolean("paired", paired).apply()
@@ -424,7 +426,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
 
     companion object {
         /** 内置助手从安卓 12 起启用;旧系统使用不带较新屏幕标志的兼容路径。 */
-        const val MIN_SDK = Build.VERSION_CODES.S
+        const val MIN_SDK = Build.VERSION_CODES.Q
         private const val PREFS = "builtin_shell"
         private const val KEY_TRANSPORT = "transport"
         private const val SHIZUKU_COMMAND_WAIT_MS = 5_000L

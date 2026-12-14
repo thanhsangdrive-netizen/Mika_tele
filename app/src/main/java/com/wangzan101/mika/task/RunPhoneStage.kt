@@ -158,7 +158,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
     }.also { shell.asBinder().linkToDeath(it, 0) }
     shellBinder = shell.asBinder()
     side.launch { conn.shell.map { it != null }.collect { shellUp.value = it } }
-    val useMainScreen = FeatureFlags.get(service).useMainScreen()
+    val useMainScreen = Prerequisites.requiresMainScreen(Build.VERSION.SDK_INT) || FeatureFlags.get(service).useMainScreen()
     val agentDisplay = LazyAgentDisplay(metrics.widthPixels, metrics.heightPixels, sizeOf = { it.width to it.height }) {
         if (useMainScreen) {
             resources.acquire(Dispatchers.IO, AgentDisplayPort::release) {

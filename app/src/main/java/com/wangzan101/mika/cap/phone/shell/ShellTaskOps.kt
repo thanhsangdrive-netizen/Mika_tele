@@ -32,31 +32,31 @@ internal fun ShellService.inUseOnMainScreen(packageName: String, userId: Int? = 
 
 /**
  * IActivityTaskManager.getTasks:按最近使用排序,shell 持有 REAL_GET_TASKS,能看到所有 App 的任务。
- * API 33+ 有带 displayId 的重载,优先用它;更早的版本取全部再按 TaskInfo.displayId 过滤。
+ * API 33+ 有 4 参数重载(带 displayId),API 31–32 有 3 参数重载,API 29–30 为 1 参数重载(maxNum)。
  */
-internal fun ShellService.tasksOn(displayId: Int): List<Any> {
+private fun ShellService.invokeGetTasks(displayId: Int?): List<Any> {
     val methods = taskManager.javaClass.methods.filter { it.name == "getTasks" }
-    val withDisplay = methods.firstOrNull { it.parameterTypes.size == 4 }
-    val tasks = if (withDisplay != null) {
-        withDisplay.invoke(taskManager, MAX_TASKS, false, false, displayId)
-    } else {
-        methods.first { it.parameterTypes.size == 3 }.invoke(taskManager, MAX_TASKS, false, false)
-    } as List<*>
-    val displayField = TASK_INFO.getField("displayId")
-    return tasks.filterNotNull().filter { displayField.getInt(it) == displayId }
-}
-
-/** 所有屏上的任务:带屏号的重载传 INVALID_DISPLAY 即不按屏过滤。 */
-internal fun ShellService.allTasks(): List<Any> {
-    val methods = taskManager.javaClass.methods.filter { it.name == "getTasks" }
-    val withDisplay = methods.firstOrNull { it.parameterTypes.size == 4 }
-    val tasks = if (withDisplay != null) {
-        withDisplay.invoke(taskManager, MAX_TASKS, false, false, Display.INVALID_DISPLAY)
-    } else {
-        methods.first { it.parameterTypes.size == 3 }.invoke(taskManager, MAX_TASKS, false, false)
+    val tasks = when {
+        methods.any { it.parameterTypes.size == 4 } ->
+            methods.first { it.parameterTypes.size == 4 }.invoke(taskManager, MAX_TASKS, false, false, displayId ?: Display.INVALID_DISPLAY)
+        methods.any { it.parameterTypes.size == 3 } ->
+            methods.first { it.parameterTypes.size == 3 }.invoke(taskManager, MAX_TASKS, false, false)
+        methods.any { it.parameterTypes.size == 1 } ->
+            methods.first { it.parameterTypes.size == 1 }.invoke(taskManager, MAX_TASKS)
+        else -> error("No compatible IActivityTaskManager.getTasks overload found")
     } as List<*>
     return tasks.filterNotNull()
 }
+
+internal fun ShellService.tasksOn(displayId: Int): List<Any> {
+    val tasks = invokeGetTasks(displayId)
+    val displayField = runCatching { TASK_INFO.getField("displayId") }.getOrNull()
+    return if (displayField != null) tasks.filter { displayField.getInt(it) == displayId }
+    else if (displayId == Display.DEFAULT_DISPLAY) tasks else emptyList()
+}
+
+/** 所有屏上的任务:带屏号的重载传 INVALID_DISPLAY 即不按屏过滤。 */
+internal fun ShellService.allTasks(): List<Any> = invokeGetTasks(null)
 
 internal fun ShellService.task(taskId: Int): Any? {
     val idField = TASK_INFO.getField("taskId")

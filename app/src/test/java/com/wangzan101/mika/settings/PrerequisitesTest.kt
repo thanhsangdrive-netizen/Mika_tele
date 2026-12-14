@@ -25,8 +25,8 @@ class PrerequisitesTest {
     }
 
     @Test
-    fun android11CanStartWithoutPhoneControl() {
-        val c = Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true)
+    fun android9CanStartWithoutPhoneControl() {
+        val c = Prerequisites.check(ready.copy(sdkInt = 28), hasMainModel = true)
         assertTrue(c.canStartTask)
         assertTrue(c.blockers.isEmpty())
         assertFalse(c.phoneReady)
@@ -34,9 +34,21 @@ class PrerequisitesTest {
     }
 
     @Test
+    fun android10And11SupportPhoneControlViaMainScreen() {
+        for (sdk in 29..30) {
+            val c = Prerequisites.check(ready.copy(sdkInt = sdk), hasMainModel = true)
+            assertTrue(c.canStartTask)
+            assertTrue(c.phoneReady)
+            assertTrue(c.problems.isEmpty())
+            assertTrue(Prerequisites.requiresMainScreen(sdk))
+        }
+        assertFalse(Prerequisites.requiresMainScreen(31))
+    }
+
+    @Test
     fun oldAndroidDoesNotAskToSetUpUnsupportedPhoneFeatures() {
         val c = Prerequisites.check(
-            ready.copy(sdkInt = 30, builtinShell = BuiltinShellStatus.NotPaired, accessibility = AccessibilityState.Off),
+            ready.copy(sdkInt = 28, builtinShell = BuiltinShellStatus.NotPaired, accessibility = AccessibilityState.Off),
             hasMainModel = true,
         )
         assertTrue(c.canStartTask)
@@ -46,7 +58,7 @@ class PrerequisitesTest {
 
     @Test
     fun oldAndroidStillNeedsAMainModel() {
-        val c = Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = false)
+        val c = Prerequisites.check(ready.copy(sdkInt = 28), hasMainModel = false)
         assertFalse(c.canStartTask)
         assertFalse(c.phoneReady)
         assertEquals(listOf(Problem.NoModel), c.blockers)
@@ -98,7 +110,7 @@ class PrerequisitesTest {
             assertEquals(listOf(Problem.FocusMayLeak), c.problems)
         }
         assertTrue(Prerequisites.check(ready.copy(sdkInt = 34), hasMainModel = true).problems.isEmpty())
-        assertEquals(listOf(Problem.SystemTooOld), Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true).problems)
+        assertEquals(listOf(Problem.SystemTooOld), Prerequisites.check(ready.copy(sdkInt = 28), hasMainModel = true).problems)
     }
 
     @Test
@@ -181,10 +193,10 @@ class PrerequisitesTest {
             assertFalse(c.phoneReady)
             assertEquals(listOf<Problem>(Problem.PhoneHelper(s)), c.problems)
         }
-        // 安卓 12 以下只报系统太旧
+        // 安卓 10 以下只报系统太旧
         assertEquals(
             listOf<Problem>(Problem.SystemTooOld),
-            Prerequisites.check(ready.copy(sdkInt = 30, builtinShell = BuiltinShellStatus.NotPaired), hasMainModel = true).problems,
+            Prerequisites.check(ready.copy(sdkInt = 28, builtinShell = BuiltinShellStatus.NotPaired), hasMainModel = true).problems,
         )
     }
 

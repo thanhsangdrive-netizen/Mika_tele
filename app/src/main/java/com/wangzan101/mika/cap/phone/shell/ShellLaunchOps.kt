@@ -47,12 +47,20 @@ internal fun ShellService.launchOptions(displayId: Int): ActivityOptions {
 }
 
 internal fun ShellService.startAsShell(intent: Intent, resolvedType: String?, options: Bundle, userId: Int, what: String): Boolean {
-    // (caller, callingPackage, callingFeatureId, intent, resolvedType, resultTo, resultWho,
-    //  requestCode, flags, profilerInfo, options, userId)
-    val result = startActivityAsUser.invoke(
-        taskManager, null, ShellContext.SHELL_PACKAGE, null, intent, resolvedType, null, null,
-        0, 0, null, options, userId,
-    ) as Int
+    val result = if (startActivityAsUser.parameterTypes.size == 12) {
+        // API 30+: (caller, callingPackage, callingFeatureId, intent, resolvedType, resultTo, resultWho,
+        //           requestCode, flags, profilerInfo, options, userId)
+        startActivityAsUser.invoke(
+            taskManager, null, ShellContext.SHELL_PACKAGE, null, intent, resolvedType, null, null,
+            0, 0, null, options, userId,
+        ) as Int
+    } else {
+        // Android 10 (API 29): no callingFeatureId parameter
+        startActivityAsUser.invoke(
+            taskManager, null, ShellContext.SHELL_PACKAGE, intent, resolvedType, null, null,
+            0, 0, null, options, userId,
+        ) as Int
+    }
     if (result < 0) Log.w(TAG, "startActivityAsUser($what) -> $result")
     return result >= 0
 }
@@ -99,7 +107,8 @@ internal fun ShellService.start(displayId: Int, packageName: String, userId: Int
         Log.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
         val component = intent.component?.flattenToShortString() ?: return START_NOT_FOUND
         val user = if (userId == myUser) emptyArray() else arrayOf("--user", "$userId")
-        exec("am", "start", *user, "--display", "$displayId", "-n", component) == 0
+        val displayArgs = if (displayId == Display.DEFAULT_DISPLAY) emptyArray() else arrayOf("--display", "$displayId")
+        exec("am", "start", *user, *displayArgs, "-n", component) == 0
     }
     if (ok) START_OK else START_ERROR
 }

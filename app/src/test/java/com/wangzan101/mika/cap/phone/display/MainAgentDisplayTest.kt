@@ -4,6 +4,7 @@ import android.view.Display
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest
+import com.wangzan101.mika.settings.Prerequisites
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,5 +62,15 @@ class MainAgentDisplayTest {
         assertTrue(flags.useMainScreen())
         flags.setUseMainScreen(false)
         assertFalse(flags.useMainScreen())
+    }
+
+    @Test
+    fun requiresMainScreenOnlyOnAndroid10And11() {
+        assertFalse(Prerequisites.requiresMainScreen(0))
+        assertFalse(Prerequisites.requiresMainScreen(28))
+        assertTrue(Prerequisites.requiresMainScreen(29))
+        assertTrue(Prerequisites.requiresMainScreen(30))
+        assertFalse(Prerequisites.requiresMainScreen(31))
+        assertFalse(Prerequisites.requiresMainScreen(34))
     }
 }

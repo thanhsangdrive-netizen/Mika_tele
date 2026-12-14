@@ -172,16 +172,29 @@ object HelperProcess {
                         putLong(HelperHandoff.KEY_GAVE_UP_AT, r.gaveUpAtMs)
                     }
                 }
-                // 带 AttributionSource 的 provider 调用从 Android 12 起才有;更早的系统交接不了
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-                    Log.w(TAG, "handoff needs Android 12+")
-                    return Outcome.Failed
+                val result = when {
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                        val call = provider.javaClass.methods.first {
+                            it.name == "call" && it.parameterTypes.size == 5 && it.parameterTypes[0] == AttributionSource::class.java
+                        }
+                        val caller = AttributionSource.Builder(Process.myUid()).setPackageName(ShellContext.SHELL_PACKAGE).build()
+                        call.invoke(provider, caller, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
+                    }
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
+                        // Android 11 (API 30): call(callingPkg, attributionTag, authority, method, arg, extras)
+                        val call = provider.javaClass.methods.first {
+                            it.name == "call" && it.parameterTypes.size == 6 && it.parameterTypes[0] == String::class.java
+                        }
+                        call.invoke(provider, ShellContext.SHELL_PACKAGE, null, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
+                    }
+                    else -> {
+                        // Android 10 (API 29): call(callingPkg, authority, method, arg, extras)
+                        val call = provider.javaClass.methods.first {
+                            it.name == "call" && it.parameterTypes.size == 5 && it.parameterTypes[0] == String::class.java
+                        }
+                        call.invoke(provider, ShellContext.SHELL_PACKAGE, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
+                    }
                 }
-                val call = provider.javaClass.methods.first {
-                    it.name == "call" && it.parameterTypes.size == 5 && it.parameterTypes[0] == AttributionSource::class.java
-                }
-                val caller = AttributionSource.Builder(Process.myUid()).setPackageName(ShellContext.SHELL_PACKAGE).build()
-                val result = call.invoke(provider, caller, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
                 if (result?.getBoolean(HelperHandoff.KEY_ACCEPTED) != true) {
                     Log.w(TAG, "handoff rejected: ${result?.getString(HelperHandoff.KEY_REASON)}")
                     return Outcome.Rejected

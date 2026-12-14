@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings.ui
 
+import android.os.Build
 import com.wangzan101.mika.ui.components.MikaSwitch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -102,12 +103,13 @@ fun PhoneOpsScreen(
     val check = Prerequisites.check(status, hasMainModel = true)
     PageScaffold(stringResource(R.string.settings_phone_ops), onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
+        val mainScreenRequired = Prerequisites.requiresMainScreen(status.sdkInt)
         PhoneOpsStatusCard(status, check.problems, onProblem)
-        // 安卓 12 以下手机操作不可用(状态卡已说明),不列连接方式、应用访问和开屏广告
+        // 安卓 10 以下手机操作不可用(状态卡已说明),不列连接方式、应用访问和开屏广告
         if (modern) {
             Spacer(Modifier.height(12.dp))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
-            WorkRows(blockedApps, onOpenAppAccess, folders, onOpenFolders, operatingPace, onOpenPace, useMainScreen, onUseMainScreen, pocketAvailable)
+            WorkRows(blockedApps, onOpenAppAccess, folders, onOpenFolders, operatingPace, onOpenPace, useMainScreen, onUseMainScreen, mainScreenRequired, pocketAvailable)
         }
         screenOff?.invoke()
         // 不常改的几项合成一张卡,不另起组标题
@@ -142,6 +144,7 @@ private fun WorkRows(
     folders: List<String>?, onOpenFolders: () -> Unit,
     operatingPace: OperatingPace?, onOpenPace: () -> Unit,
     useMainScreen: Boolean, onUseMainScreen: ((Boolean) -> Unit)?,
+    mainScreenRequired: Boolean,
     pocketAvailable: Boolean,
 ) {
     if (blockedApps == null && operatingPace == null && onUseMainScreen == null) return
@@ -175,15 +178,16 @@ private fun WorkRows(
             }
         }
         onUseMainScreen?.let { change ->
+            val checked = mainScreenRequired || useMainScreen
             ListRow(
                 MikaIcons.Phone,
                 stringResource(R.string.settings_use_main_screen),
                 stringResource(R.string.settings_use_main_screen_sub),
                 first = takeFirst(),
-                onClick = { change(!useMainScreen) },
+                onClick = if (mainScreenRequired) null else ({ change(!useMainScreen) }),
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.USE_MAIN_SCREEN),
             ) {
-                MikaSwitch(useMainScreen, change, Modifier.testTag("work-use-main-screen"))
+                MikaSwitch(checked, change, Modifier.testTag("work-use-main-screen"), enabled = !mainScreenRequired)
             }
         }
     }
@@ -224,8 +228,8 @@ private fun ConnectionRows(
             bottomBreathingSpace = 0.dp,
             headerModifier = Modifier.testTag("phone-connection"),
         ) {
-        // 点了就是重新配对:配对状态和重新配对是同一件事,不分两行
-        ListRow(
+        // 安卓 10 没有系统级无线调试，仅在安卓 11+ 显示该入口
+        if (status.sdkInt == 0 || status.sdkInt >= Build.VERSION_CODES.R) ListRow(
             MikaIcons.Globe, stringResource(R.string.phone_transport_wireless), onClick = onRepair,
             modifier = Modifier.testTag("phone-wireless").focusHighlightTarget(SettingsFocusKey.WIRELESS),
         ) {

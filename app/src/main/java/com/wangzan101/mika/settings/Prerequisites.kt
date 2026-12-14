@@ -72,10 +72,15 @@ sealed interface Problem {
 
 /** 开始任务前的检查;界面据此提示,任务入口据此拦住。 */
 object Prerequisites {
-    /** 手机 App 操作的最低版本;聊天、网页和沙箱不需要这项能力。 */
-    const val MIN_SDK = 31
+    /** 手机 App 操作的最低版本（安卓 10–11 通过主屏幕模式操作；安卓 12+ 支持后台虚拟屏）。 */
+    const val MIN_SDK = 29
+    /** 后台虚拟屏要求的最低版本（安卓 12）；低于该版本自动使用主屏幕模式。 */
+    const val VIRTUAL_DISPLAY_MIN_SDK = 31
     /** 安卓 14 起虚拟屏能有自己的焦点,不再影响主屏。 */
     const val OWN_FOCUS_SDK = 34
+
+    /** 是否必须走主屏幕模式（安卓 10–11，且避开 JVM 单测中 SDK_INT=0）。 */
+    fun requiresMainScreen(sdkInt: Int): Boolean = sdkInt in MIN_SDK until VIRTUAL_DISPLAY_MIN_SDK
     private fun isWarning(p: Problem) = p == Problem.NotificationsOff || p == Problem.FocusMayLeak || p is Problem.AttentionLowered
 
     data class Check(val problems: List<Problem>) {
@@ -106,7 +111,7 @@ object Prerequisites {
             if (!hasMainModel) add(Problem.NoModel)
             if (!status.notificationsAllowed) add(Problem.NotificationsOff)
             else if (status.attentionLowered || status.resultLowered) add(Problem.AttentionLowered(status.attentionLowered, status.resultLowered))
-            if (status.sdkInt in MIN_SDK until OWN_FOCUS_SDK) add(Problem.FocusMayLeak)
+            if (status.sdkInt in VIRTUAL_DISPLAY_MIN_SDK until OWN_FOCUS_SDK) add(Problem.FocusMayLeak)
         },
     )
 }
